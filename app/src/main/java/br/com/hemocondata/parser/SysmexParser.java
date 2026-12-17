@@ -16,7 +16,13 @@ import br.com.hemocondata.model.Hemograma;
  * - Alerta de lâmina se detectar "Positivo" ou IG > 0
  *
  * Tolera o que o OCR costuma fazer: marcadores "+", "-" e "*" ao lado dos valores,
- * colchetes faltando em "[%]" e a letra O no lugar do zero (O.01).
+ * colchetes faltando em "[%]", a letra O no lugar do zero (O.01) e linhas do diferencial
+ * deslocadas em relação aos nomes (foto em perspectiva).
+ *
+ * Travas de segurança (o laudo é recusado em vez de entrar errado):
+ * - a soma do diferencial precisa fechar perto de 100%;
+ * - na leitura pela ordem, cada % precisa bater com absoluto / WBC x 100;
+ * - RBC, HGB e HCT precisam bater com o VCM, HCM e CHCM impressos no laudo.
  */
 public class SysmexParser {
 
@@ -25,12 +31,21 @@ public class SysmexParser {
     /** Diferença máxima aceita entre a soma do diferencial e 100%. */
     private static final double TOLERANCIA_SOMA = 2.5;
 
-    /** Diferença máxima entre o % lido e o % calculado pelos absolutos para confiar no lido. */
+    /** Diferença máxima entre o % lido e o % calculado pelos absolutos. */
     private static final double TOLERANCIA_PERCENTUAL = 1.0;
+
+    // Diferença máxima entre o índice impresso e o calculado (arredondamento do laudo)
+    private static final double TOLERANCIA_VCM = 1.0;
+    private static final double TOLERANCIA_HCM = 0.5;
+    private static final double TOLERANCIA_CHCM = 0.6;
 
     // Marcador opcional que o XN-550 imprime ao lado do valor
     private static final String MARCADOR = "\\s*[*+\\-]?\\s*";
     private static final String DECIMAL = "(\\d+[.,]\\d+)";
+
+    /** Número decimal; o grupo 2 só existe se ele vier seguido da unidade 10^3 (valor absoluto). */
+    private static final Pattern NUMERO_COM_UNIDADE = Pattern.compile(
+            DECIMAL + "(" + MARCADOR + "[\\[(|{]?\\s*10\\s*\\^)?");
 
     public static Hemograma parse(String textoOcr) {
         if (textoOcr == null || textoOcr.trim().isEmpty()) {
@@ -38,6 +53,7 @@ public class SysmexParser {
         }
         String texto = normalizar(textoOcr);
         Hemograma h = new Hemograma();
+        List<String> avisos = new ArrayList<>();
 
         // Nº amostra (ex: "Nº amostra: 65")
         h.numeroAmostra = extrairGrupo(texto, "amostra\\s*[:.]?\\s*(\\d+)");
@@ -52,16 +68,15 @@ public class SysmexParser {
         h.hemoglobina = obrigatorio(texto, "HGB", DECIMAL);
         h.hematocrito = obrigatorio(texto, "HCT", DECIMAL);
         h.rdw = obrigatorio(texto, "RDW-CV", DECIMAL);
+        conferirEritrograma(texto, h, avisos);
 
         // Diferencial
-        double[] percentuais = lerDiferencial(texto, wbc, h);
+        Diferencial dif = lerDiferencial(texto, wbc);
+        if (dif.aviso != null) avisos.add(dif.aviso);
 
-        Double igPct = extrairPercentual(texto, "IG");
-        Double igAbs = extrairAbsoluto(texto, "IG");
-        boolean temIg = (igPct != null && igPct > 0.0) || (igAbs != null && igAbs > 0.0);
-        h.alertaLamina = texto.toLowerCase(Locale.ROOT).contains("positivo") || temIg;
+        h.alertaLamina = texto.toLowerCase(Locale.ROOT).contains("positivo") || dif.temIg;
 
-        int[] fechados = fecharEm100(percentuais);
+        int[] fechados = fecharEm100(dif.percentuais);
         h.bastonetes = 0;
         h.segmentados = fechados[0];
         h.linfocitos = fechados[1];
@@ -69,68 +84,209 @@ public class SysmexParser {
         h.eosinofilos = fechados[3];
         h.basofilos = fechados[4];
 
-        String original = String.format(Locale.US,
+        double[] p = dif.percentuais;
+        avisos.add(String.format(Locale.US,
                 "Original XN-550: NEUT %.1f | LYMPH %.1f | MONO %.1f | EO %.1f | BASO %.1f, fechado em 100%%.",
-                percentuais[0], percentuais[1], percentuais[2], percentuais[3], percentuais[4]);
-        h.avisoAjuste = h.avisoAjuste.isEmpty() ? original : h.avisoAjuste + " " + original;
+                p[0], p[1], p[2], p[3], p[4]));
+        h.avisoAjuste = String.join(" ", avisos);
 
         return h;
     }
 
+    // ------------------------------------------------------------------
+    // Eritrograma
+    // ------------------------------------------------------------------
+
     /**
-     * Lê os 5 percentuais. Se algum faltar ou a soma não fechar perto de 100%,
-     * completa usando os valores absolutos (absoluto / WBC x 100) e deixa um aviso
-     * no exame dizendo quais foram calculados.
+     * Confere RBC, HGB e HCT com os índices que o próprio laudo imprime.
+     * Se o OCR trocou duas linhas (ex: HGB com o valor do HCT), os índices não batem.
      */
-    private static double[] lerDiferencial(String texto, double wbc, Hemograma h) {
-        Double[] lidos = new Double[DIFERENCIAL.length];
-        boolean completo = true;
+    private static void conferirEritrograma(String texto, Hemograma h, List<String> avisos) {
+        double rbc = Double.parseDouble(h.hemacias);
+        double hgb = Double.parseDouble(h.hemoglobina);
+        double hct = Double.parseDouble(h.hematocrito);
+        if (rbc <= 0 || hct <= 0) {
+            throw new IllegalArgumentException("RBC ou HCT lido como zero. Tire a foto de novo.");
+        }
+
+        Double vcm = opcional(texto, "MCV");
+        Double hcm = opcional(texto, "MCH");
+        Double chcm = opcional(texto, "MCHC");
+
+        int conferidos = 0;
+        List<String> divergentes = new ArrayList<>();
+        if (vcm != null) {
+            conferidos++;
+            if (Math.abs(hct / rbc * 10.0 - vcm) > TOLERANCIA_VCM) divergentes.add("VCM");
+        }
+        if (hcm != null) {
+            conferidos++;
+            if (Math.abs(hgb / rbc * 10.0 - hcm) > TOLERANCIA_HCM) divergentes.add("HCM");
+        }
+        if (chcm != null) {
+            conferidos++;
+            if (Math.abs(hgb / hct * 100.0 - chcm) > TOLERANCIA_CHCM) divergentes.add("CHCM");
+        }
+
+        if (!divergentes.isEmpty()) {
+            throw new IllegalArgumentException("Os valores lidos de RBC " + h.hemacias + ", HGB " + h.hemoglobina
+                    + " e HCT " + h.hematocrito + " não batem com o " + String.join(", ", divergentes)
+                    + " do laudo. A leitura pode ter trocado linhas. Tire a foto de novo, de cima.");
+        }
+        if (conferidos < 2) {
+            avisos.add("Confira hemácias, hemoglobina e hematócrito: o VCM, HCM e CHCM não foram lidos.");
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Diferencial
+    // ------------------------------------------------------------------
+
+    /** Resultado da leitura do diferencial. */
+    private static final class Diferencial {
+        final double[] percentuais;
+        final String aviso;     // null se os % são os do aparelho, conferidos
+        final boolean temIg;
+
+        Diferencial(double[] percentuais, String aviso, boolean temIg) {
+            this.percentuais = percentuais;
+            this.aviso = aviso;
+            this.temIg = temIg;
+        }
+    }
+
+    /**
+     * Tenta, em ordem:
+     *  1. pelo nome de cada linha (NEUT 7.24 [10^3/uL] 74.9 [%]);
+     *  2. pela ordem dos números depois do MPV, conferindo cada % com absoluto / WBC;
+     *  3. pelo valor absoluto de cada linha (calcula o %), avisando para conferir.
+     */
+    private static Diferencial lerDiferencial(String texto, double wbc) {
+        boolean igPorNome = temIgPorNome(texto);
+
+        double[] porNome = lerPorNome(texto);
+        if (porNome != null) {
+            return new Diferencial(porNome, null, igPorNome);
+        }
+
+        Diferencial porOrdem = lerPorOrdem(texto, wbc);
+        if (porOrdem != null) {
+            return new Diferencial(porOrdem.percentuais, porOrdem.aviso, igPorNome || porOrdem.temIg);
+        }
+
+        return lerPorAbsolutoDeCadaLinha(texto, wbc, igPorNome);
+    }
+
+    /** 1. Pelo nome: só vale se os 5 % forem lidos e a soma fechar perto de 100. */
+    private static double[] lerPorNome(String texto) {
+        double[] p = new double[DIFERENCIAL.length];
         double soma = 0;
         for (int i = 0; i < DIFERENCIAL.length; i++) {
-            lidos[i] = extrairPercentual(texto, DIFERENCIAL[i]);
-            if (lidos[i] == null) {
-                completo = false;
-            } else {
-                soma += lidos[i];
-            }
+            Double v = extrairPercentual(texto, DIFERENCIAL[i]);
+            if (v == null) return null;
+            p[i] = v;
+            soma += v;
         }
+        return Math.abs(soma - 100.0) <= TOLERANCIA_SOMA ? p : null;
+    }
 
-        double[] resultado = new double[DIFERENCIAL.length];
-        if (completo && Math.abs(soma - 100.0) <= TOLERANCIA_SOMA) {
-            for (int i = 0; i < resultado.length; i++) resultado[i] = lidos[i];
-            return resultado;
+    /**
+     * 2. Pela ordem. O laudo sempre traz NEUT, LYMPH, MONO, EO, BASO e IG nessa ordem.
+     * Mesmo que as linhas fiquem deslocadas, a sequência de números se mantém:
+     * cada número seguido de "10^3" é um absoluto; os outros são percentuais.
+     */
+    private static Diferencial lerPorOrdem(String texto, double wbc) {
+        String secao = secaoDoDiferencial(texto);
+        if (secao == null || wbc <= 0) return null;
+
+        List<Double> absolutos = new ArrayList<>();
+        List<Double> percentuais = new ArrayList<>();
+        Matcher m = NUMERO_COM_UNIDADE.matcher(secao);
+        while (m.find()) {
+            double v = Double.parseDouble(m.group(1).replace(",", "."));
+            if (m.group(2) != null) absolutos.add(v); else percentuais.add(v);
         }
+        if (absolutos.size() < DIFERENCIAL.length) return null;
 
-        // Plano B: conferir cada percentual com o calculado pelos absolutos
+        // Usa o % do aparelho quando ele bate com o absoluto da mesma posição;
+        // senão (ou se os % não vieram completos) calcula pelo absoluto.
+        boolean temPercentuais = percentuais.size() >= DIFERENCIAL.length;
         List<String> calculados = new ArrayList<>();
-        soma = 0;
+        double[] p = new double[DIFERENCIAL.length];
+        double soma = 0;
         for (int i = 0; i < DIFERENCIAL.length; i++) {
+            double calculado = absolutos.get(i) / wbc * 100.0;
+            if (temPercentuais && Math.abs(percentuais.get(i) - calculado) <= TOLERANCIA_PERCENTUAL) {
+                p[i] = percentuais.get(i);
+            } else {
+                p[i] = umaCasa(calculado);
+                calculados.add(DIFERENCIAL[i]);
+            }
+            soma += p[i];
+        }
+        if (Math.abs(soma - 100.0) > TOLERANCIA_SOMA) return null;
+
+        String aviso = calculados.isEmpty() ? null
+                : "Confira no laudo: " + String.join(", ", calculados)
+                  + " calculado pelo valor absoluto, porque o % não foi lido.";
+        return new Diferencial(p, aviso, igPelaOrdem(absolutos, percentuais));
+    }
+
+    /** 3. Pelo absoluto da linha de cada nome. */
+    private static Diferencial lerPorAbsolutoDeCadaLinha(String texto, double wbc, boolean temIg) {
+        List<String> calculados = new ArrayList<>();
+        double[] p = new double[DIFERENCIAL.length];
+        double soma = 0;
+        for (int i = 0; i < DIFERENCIAL.length; i++) {
+            Double lido = extrairPercentual(texto, DIFERENCIAL[i]);
             Double abs = extrairAbsoluto(texto, DIFERENCIAL[i]);
             Double calculado = (abs != null && wbc > 0) ? abs / wbc * 100.0 : null;
 
-            if (lidos[i] != null && (calculado == null
-                    || Math.abs(lidos[i] - calculado) <= TOLERANCIA_PERCENTUAL)) {
-                resultado[i] = lidos[i];
+            if (lido != null && (calculado == null || Math.abs(lido - calculado) <= TOLERANCIA_PERCENTUAL)) {
+                p[i] = lido;
             } else if (calculado != null) {
-                resultado[i] = Math.round(calculado * 10.0) / 10.0; // 1 casa, igual ao laudo
+                p[i] = umaCasa(calculado);
                 calculados.add(DIFERENCIAL[i]);
             } else {
                 throw new IllegalArgumentException("Não foi possível ler o " + DIFERENCIAL[i]
-                        + " (nem o % nem o valor absoluto). Tire a foto de novo com a folha reta.");
+                        + " (nem o % nem o valor absoluto). Tire a foto de novo, de cima e com a folha reta.");
             }
-            soma += resultado[i];
+            soma += p[i];
         }
-
         if (Math.abs(soma - 100.0) > TOLERANCIA_SOMA) {
             throw new IllegalArgumentException(String.format(Locale.US,
-                    "Diferencial fora de 100%% (soma lida = %.1f%%). Tire a foto de novo ou digite os valores.",
+                    "Diferencial fora de 100%% (soma lida = %.1f%%). Tire a foto de novo, de cima, ou digite os valores.",
                     soma));
         }
-        if (!calculados.isEmpty()) {
-            h.avisoAjuste = "Confira no laudo: " + String.join(", ", calculados)
-                    + " calculado pelo valor absoluto, porque o % não foi lido.";
+        String aviso = calculados.isEmpty() ? null
+                : "Confira no laudo: " + String.join(", ", calculados)
+                  + " calculado pelo valor absoluto, porque o % não foi lido.";
+        return new Diferencial(p, aviso, temIg);
+    }
+
+    /** Texto depois da linha do MPV (ou do RDW-CV), onde começa o diferencial. */
+    private static String secaoDoDiferencial(String texto) {
+        for (String marco : new String[]{"MPV", "RDW-CV"}) {
+            Matcher m = Pattern.compile("(?im)^\\s*" + Pattern.quote(marco) + "\\b[^\\n]*\\n").matcher(texto);
+            if (m.find()) return texto.substring(m.end());
         }
-        return resultado;
+        return null;
+    }
+
+    private static boolean igPelaOrdem(List<Double> absolutos, List<Double> percentuais) {
+        int ig = DIFERENCIAL.length; // 6º item
+        return (absolutos.size() > ig && absolutos.get(ig) > 0)
+                || (percentuais.size() > ig && percentuais.get(ig) > 0);
+    }
+
+    private static boolean temIgPorNome(String texto) {
+        Double pct = extrairPercentual(texto, "IG");
+        Double abs = extrairAbsoluto(texto, "IG");
+        return (pct != null && pct > 0) || (abs != null && abs > 0);
+    }
+
+    private static double umaCasa(double v) {
+        return Math.round(v * 10.0) / 10.0;
     }
 
     /**
@@ -175,6 +331,10 @@ public class SysmexParser {
         return inteiros;
     }
 
+    // ------------------------------------------------------------------
+    // Extração
+    // ------------------------------------------------------------------
+
     /**
      * Percentual da linha da sigla: o número decimal seguido de "%"
      * (aceita "[%]", "[%", "%]", "%" e marcador antes). Ex: "NEUT 7.24 + [10^3/uL] 74.9 + [%]".
@@ -200,6 +360,12 @@ public class SysmexParser {
             throw new IllegalArgumentException("Não foi possível ler o campo " + nome + " na foto.");
         }
         return valor.replace(",", ".");
+    }
+
+    /** Campo usado só para conferência; null se não foi lido. */
+    private static Double opcional(String texto, String nome) {
+        String valor = extrairGrupo(texto, "\\b" + Pattern.quote(nome) + "\\b" + MARCADOR + DECIMAL);
+        return valor.isEmpty() ? null : Double.parseDouble(valor.replace(",", "."));
     }
 
     private static String extrairGrupo(String texto, String regex) {
