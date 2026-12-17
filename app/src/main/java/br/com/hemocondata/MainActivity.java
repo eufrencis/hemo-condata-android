@@ -11,6 +11,7 @@ import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.Point;
 import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Build;
@@ -48,7 +49,6 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
@@ -59,6 +59,7 @@ import br.com.hemocondata.condata.TemposCondata;
 import br.com.hemocondata.model.Hemograma;
 import br.com.hemocondata.model.RepositorioExames;
 import br.com.hemocondata.model.StatusExame;
+import br.com.hemocondata.parser.ReconstrutorLinhas;
 import br.com.hemocondata.parser.SysmexParser;
 
 public class MainActivity extends AppCompatActivity implements HidService.Ouvinte {
@@ -864,51 +865,28 @@ public class MainActivity extends AppCompatActivity implements HidService.Ouvint
                 .show();
     }
 
-    /** Junta os pedaços de texto do OCR que estão na mesma altura da folha. */
+    /**
+     * Converte as linhas do ML Kit em trechos com os 4 cantos e junta os que estão
+     * na mesma linha da folha, corrigindo a inclinação da foto.
+     */
     private String reconstruirLinhasHorizontais(Text visionText) {
-        List<Text.Line> todasLinhas = new ArrayList<>();
+        List<ReconstrutorLinhas.Trecho> trechos = new ArrayList<>();
         for (Text.TextBlock block : visionText.getTextBlocks()) {
-            todasLinhas.addAll(block.getLines());
-        }
-        todasLinhas.sort(Comparator.comparingInt(line -> {
-            Rect box = line.getBoundingBox();
-            return box != null ? box.centerY() : 0;
-        }));
-
-        List<List<Text.Line>> linhasAgrupadas = new ArrayList<>();
-        int toleranciaY = 28;
-
-        for (Text.Line line : todasLinhas) {
-            Rect box = line.getBoundingBox();
-            if (box == null) continue;
-            int y = box.centerY();
-
-            boolean agrupado = false;
-            for (List<Text.Line> grupo : linhasAgrupadas) {
-                Rect ref = grupo.get(0).getBoundingBox();
-                if (ref != null && Math.abs(ref.centerY() - y) <= toleranciaY) {
-                    grupo.add(line);
-                    agrupado = true;
-                    break;
+            for (Text.Line line : block.getLines()) {
+                Point[] cantos = line.getCornerPoints();
+                if (cantos != null && cantos.length == 4) {
+                    trechos.add(new ReconstrutorLinhas.Trecho(line.getText(),
+                            new double[]{cantos[0].x, cantos[1].x, cantos[2].x, cantos[3].x},
+                            new double[]{cantos[0].y, cantos[1].y, cantos[2].y, cantos[3].y}));
+                } else if (line.getBoundingBox() != null) {
+                    Rect r = line.getBoundingBox();
+                    trechos.add(new ReconstrutorLinhas.Trecho(line.getText(),
+                            new double[]{r.left, r.right, r.right, r.left},
+                            new double[]{r.top, r.top, r.bottom, r.bottom}));
                 }
             }
-            if (!agrupado) {
-                List<Text.Line> novoGrupo = new ArrayList<>();
-                novoGrupo.add(line);
-                linhasAgrupadas.add(novoGrupo);
-            }
         }
-
-        StringBuilder sb = new StringBuilder();
-        for (List<Text.Line> grupo : linhasAgrupadas) {
-            grupo.sort(Comparator.comparingInt(l -> l.getBoundingBox() != null ? l.getBoundingBox().left : 0));
-            for (int i = 0; i < grupo.size(); i++) {
-                if (i > 0) sb.append(" ");
-                sb.append(grupo.get(i).getText());
-            }
-            sb.append("\n");
-        }
-        return sb.toString();
+        return ReconstrutorLinhas.reconstruir(trechos);
     }
 
     // ------------------------------------------------------------------

@@ -74,7 +74,8 @@ O diferencial é arredondado para inteiros fechando em exatamente 100% pelo mét
 
 ## Estrutura do código
 
-- `parser/SysmexParser`: lê o texto do OCR e aplica as regras (WBC e PLT x1000, diferencial em 100%, alerta de lâmina).
+- `parser/ReconstrutorLinhas`: junta os pedaços do OCR em linhas, corrigindo a inclinação da foto.
+- `parser/SysmexParser`: lê o texto do OCR e aplica as regras (WBC e PLT x1000, diferencial em 100%, alerta de lâmina). Aceita os marcadores + e - e, se faltar algum %, calcula pelo valor absoluto e avisa para conferir.
 - `condata/SequenciaCondata`: monta e valida a sequência de teclas acima.
 - `condata/FilaEnvioCondata`: envia os exames em sequência, com parar agora e parar após atual.
 - `bluetooth/BluetoothKeyboardManager`: teclado HID, conexão e reconexão automática.
@@ -82,4 +83,4 @@ O diferencial é arredondado para inteiros fechando em exatamente 100% pelo mét
 - `model/RepositorioExames`: fila de exames em memória.
 - `PreferenciasApp`: prefixo, pausa do Incluir e último PC.
 
-Testes de unidade (`./gradlew test`): parser, sequência tecla por tecla e comportamento da fila.
+Testes de unidade (`./gradlew test`): laudos reais (8276, 8720, 8725, 8748, 8756), foto inclinada e em tamanhos diferentes, sequência tecla por tecla e comportamento da fila.
