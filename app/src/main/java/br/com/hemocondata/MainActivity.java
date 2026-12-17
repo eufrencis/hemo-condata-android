@@ -2,7 +2,9 @@ package br.com.hemocondata;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Rect;
@@ -146,6 +148,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void configurarBotoes() {
+        findViewById(R.id.btnTornarVisivel).setOnClickListener(v -> tornarVisivelParaPareamento());
         findViewById(R.id.btnConectarBluetooth).setOnClickListener(v -> abrirSeletorDispositivoBluetooth());
         findViewById(R.id.btnCamera).setOnClickListener(v -> abrirCamera());
         findViewById(R.id.btnGaleria).setOnClickListener(v -> galeriaLauncher.launch("image/*"));
@@ -201,6 +204,9 @@ public class MainActivity extends AppCompatActivity {
             }
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED) {
                 faltantes.add(Manifest.permission.BLUETOOTH_SCAN);
+            }
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_ADVERTISE) != PackageManager.PERMISSION_GRANTED) {
+                faltantes.add(Manifest.permission.BLUETOOTH_ADVERTISE);
             }
         }
         if (faltantes.isEmpty()) {
@@ -346,6 +352,13 @@ public class MainActivity extends AppCompatActivity {
 
             containerFila.addView(row);
         }
+    }
+
+    @SuppressLint("MissingPermission")
+    private void tornarVisivelParaPareamento() {
+        Intent intent = new Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE);
+        intent.putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, 300);
+        startActivity(intent);
     }
 
     @SuppressLint("MissingPermission")

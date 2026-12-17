@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothHidDevice;
+import android.bluetooth.BluetoothHidDeviceAppQosSettings;
 import android.bluetooth.BluetoothHidDeviceAppSdpSettings;
 import android.bluetooth.BluetoothManager;
 import android.bluetooth.BluetoothProfile;
@@ -19,7 +20,7 @@ import java.util.concurrent.Executors;
 
 /**
  * Gerencia o perfil nativo BluetoothHidDevice do Android (API 28+),
- * fazendo o tablet/celular atuar como um teclado Bluetooth comum no Windows.
+ * compatível com handshake HID do Windows 10/11 (Report ID 1 + callbacks completos).
  */
 public class BluetoothKeyboardManager {
 
@@ -28,11 +29,14 @@ public class BluetoothKeyboardManager {
         void onEnvioConcluido(boolean sucesso, String mensagem);
     }
 
-    // Descriptor padrão USB/Bluetooth HID de teclado (Boot Keyboard, 8 bytes por report)
+    private static final int REPORT_ID_KEYBOARD = 1;
+
+    // Descriptor padrão USB/Bluetooth HID de teclado com Report ID 1 (compatível com Windows 11)
     private static final byte[] KEYBOARD_REPORT_DESCRIPTOR = new byte[]{
             0x05, 0x01,       // Usage Page (Generic Desktop)
             0x09, 0x06,       // Usage (Keyboard)
             (byte) 0xA1, 0x01,// Collection (Application)
+            (byte) 0x85, (byte) REPORT_ID_KEYBOARD, // Report ID (1)
             0x05, 0x07,       //   Usage Page (Key Codes)
             0x19, (byte) 0xE0,//   Usage Minimum (224)
             0x29, (byte) 0xE7,//   Usage Maximum (231)
@@ -119,12 +123,17 @@ public class BluetoothKeyboardManager {
                 KEYBOARD_REPORT_DESCRIPTOR
         );
 
-        hidDevice.registerApp(sdp, null, null, executor, new BluetoothHidDevice.Callback() {
+        BluetoothHidDeviceAppQosSettings qos = new BluetoothHidDeviceAppQosSettings(
+                BluetoothHidDeviceAppQosSettings.SERVICE_BEST_EFFORT,
+                800, 9, 0, 11250, BluetoothHidDeviceAppQosSettings.MAX
+        );
+
+        hidDevice.registerApp(sdp, null, qos, executor, new BluetoothHidDevice.Callback() {
             @Override
             public void onAppStatusChanged(BluetoothDevice pluggedDevice, boolean registered) {
                 appRegistrado = registered;
                 if (registered) {
-                    notificarStatus(false, "Bluetooth pronto! Selecione o PC pareado.");
+                    notificarStatus(false, "Teclado HID pronto! Pareie ou conecte ao PC.");
                 } else {
                     hostDevice = null;
                     notificarStatus(false, "Perfil teclado HID não registrado.");
@@ -141,7 +150,28 @@ public class BluetoothKeyboardManager {
                     notificarStatus(false, "Conectando ao PC...");
                 } else if (state == BluetoothProfile.STATE_DISCONNECTED) {
                     hostDevice = null;
-                    notificarStatus(false, "Desconectado. Toque em Conectar PC.");
+                    notificarStatus(false, "Desconectado. Toque em Conectar ao PC.");
+                }
+            }
+
+            @Override
+            public void onGetReport(BluetoothDevice device, byte type, byte id, int bufferSize) {
+                if (hidDevice != null) {
+                    hidDevice.replyReport(device, type, id, new byte[8]);
+                }
+            }
+
+            @Override
+            public void onSetReport(BluetoothDevice device, byte type, byte id, byte[] data) {
+                if (hidDevice != null) {
+                    hidDevice.reportError(device, BluetoothHidDevice.ERROR_RSP_SUCCESS);
+                }
+            }
+
+            @Override
+            public void onSetProtocol(BluetoothDevice device, byte protocol) {
+                if (hidDevice != null) {
+                    hidDevice.reportError(device, BluetoothHidDevice.ERROR_RSP_SUCCESS);
                 }
             }
         });
@@ -161,21 +191,20 @@ public class BluetoothKeyboardManager {
     @SuppressLint("MissingPermission")
     public void conectar(BluetoothDevice device) {
         if (hidDevice == null || !appRegistrado) {
-            notificarStatus(false, "Aguardando registro do Bluetooth HID...");
+            notificarStatus(false, "Registrando teclado HID... tente novamente em 2s.");
             inicializar();
             return;
         }
-        hidDevice.connect(device);
+        boolean iniciado = hidDevice.connect(device);
+        if (!iniciado) {
+            notificarStatus(false, "Falha ao iniciar conexão. Remova o pareamento no PC, toque em 'Tornar Visível' e pareie de novo.");
+        }
     }
 
     public boolean isConectado() {
         return hidDevice != null && hostDevice != null;
     }
 
-    /**
-     * Envia a sequência de campos do Condata separados por TAB.
-     * Campos vazios ("") enviam apenas TAB (pulando o campo sem alterar o 0).
-     */
     @SuppressLint("MissingPermission")
     public void enviarSequenciaComTab(List<String> campos, long atrasoEntreCamposMs) {
         if (!isConectado()) {
@@ -191,14 +220,13 @@ public class BluetoothKeyboardManager {
                         digitarTexto(valor);
                     }
 
-                    // Não envia TAB após o último campo (Plaquetas)
                     if (i < campos.size() - 1) {
                         Thread.sleep(atrasoEntreCamposMs);
                         enviarTecla(KEY_TAB);
                         Thread.sleep(atrasoEntreCamposMs);
                     }
                 }
-                notificarEnvio(true, "Hemograma digitado! Confira os valores no Condata antes de liberar.");
+                notificarEnvio(true, "Hemograma digitado! Confira os valores antes de liberar.");
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 notificarEnvio(false, "Envio interrompido.");
@@ -226,7 +254,6 @@ public class BluetoothKeyboardManager {
         });
     }
 
-    @SuppressLint("MissingPermission")
     private void digitarTexto(String texto) throws InterruptedException {
         for (int i = 0; i < texto.length(); i++) {
             byte keyCode = charParaHidKeyCode(texto.charAt(i));
@@ -242,16 +269,16 @@ public class BluetoothKeyboardManager {
         if (hidDevice == null || hostDevice == null) return;
         byte[] keyDown = new byte[]{0, 0, keyCode, 0, 0, 0, 0, 0};
         byte[] keyUp = new byte[]{0, 0, 0, 0, 0, 0, 0, 0};
-        hidDevice.sendReport(hostDevice, 0, keyDown);
+        hidDevice.sendReport(hostDevice, REPORT_ID_KEYBOARD, keyDown);
         Thread.sleep(25);
-        hidDevice.sendReport(hostDevice, 0, keyUp);
+        hidDevice.sendReport(hostDevice, REPORT_ID_KEYBOARD, keyUp);
     }
 
     private byte charParaHidKeyCode(char c) {
         if (c >= '1' && c <= '9') return (byte) (0x1E + (c - '1'));
         if (c == '0') return 0x27;
-        if (c == '.') return 0x37; // Ponto (funciona tanto em ABNT2 quanto em US)
-        if (c == ',') return 0x36; // Vírgula
+        if (c == '.') return 0x37;
+        if (c == ',') return 0x36;
         if (c == '-') return 0x2D;
         return 0;
     }

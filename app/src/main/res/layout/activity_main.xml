@@ -51,11 +51,27 @@
                     android:textSize="14sp"
                     android:paddingBottom="10dp" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnConectarBluetooth"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Conectar ao PC (Bluetooth)" />
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnTornarVisivel"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp"
+                        android:text="Tornar Visível" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnConectarBluetooth"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Conectar PC" />
+                </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
