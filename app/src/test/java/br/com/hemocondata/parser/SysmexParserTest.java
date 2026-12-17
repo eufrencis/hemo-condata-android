@@ -2,8 +2,6 @@ package br.com.hemocondata.parser;
 
 import org.junit.Test;
 
-import java.util.List;
-
 import br.com.hemocondata.model.Hemograma;
 
 import static org.junit.Assert.*;
@@ -50,14 +48,6 @@ public class SysmexParserTest {
         assertEquals("12.5", h.rdw);
         assertEquals(337000, h.plaquetas);
         assertTrue(h.alertaLamina);
-
-        List<String> seq = h.toSequenciaCondata();
-        assertEquals(15, seq.size());
-        assertEquals("8350", seq.get(0));
-        assertEquals("", seq.get(7));  // Plasmócitos (só TAB)
-        assertEquals("", seq.get(8));  // Linfócitos Atípicos (só TAB)
-        assertEquals("", seq.get(13)); // Eritoblastos (só TAB)
-        assertEquals("337000", seq.get(14));
     }
 
     @Test(expected = IllegalArgumentException.class)

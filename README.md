@@ -1,39 +1,71 @@
 # HemoCondata (Android + Bluetooth HID)
 
-App Android 100% offline para ler laudos impressos do **Sysmex XN-550** (via Google ML Kit OCR) e digitar automaticamente os resultados no **Condata** atuando como um **teclado Bluetooth nativo** (`BluetoothHidDevice`) — sem instalar nada no PC.
+App Android offline que lê laudos impressos do Sysmex XN-550 (OCR do Google ML Kit) e digita os resultados no Condata funcionando como um teclado Bluetooth (`BluetoothHidDevice`), sem instalar nada no PC.
 
-## Como abrir e rodar no seu Tablet Samsung
+## Como abrir e rodar no tablet
 
-1. Abra o **Android Studio** no seu notebook.
-2. Clique em **Open** e selecione a pasta:
-   `C:\Users\FRANC\.gemini\antigravity\scratch\hemo-condata-android`
-3. Aguarde o Gradle sincronizar as dependências (na primeira vez precisa de internet para baixar o ML Kit e AndroidX; depois o app roda **100% offline** no tablet).
-4. Ative a **Depuração USB** no seu Tablet Samsung (*Configurações → Sobre o tablet → tocar 7x em Número da compilação → Opções do desenvolvedor → Depuração USB*).
-5. Conecte o tablet via cabo USB no notebook e clique em **Run (▶)** no Android Studio para instalar o app.
+1. Abra a pasta do projeto no Android Studio.
+2. Aguarde o Gradle sincronizar (na primeira vez precisa de internet para baixar ML Kit e AndroidX; depois o app roda offline no tablet).
+3. Ative a depuração USB no tablet (Configurações, Sobre o tablet, tocar 7 vezes em Número da compilação, Opções do desenvolvedor, Depuração USB).
+4. Conecte o tablet no notebook e clique em Run.
 
-## Como testar agora em casa (sem o Condata)
+Na primeira abertura o app pede as permissões de câmera, Bluetooth e notificações, e pede para rodar sem restrições de bateria. Aceite as duas coisas: sem isso a conexão cai quando a tela apaga.
 
-1. Pareie o **Tablet Samsung** no Bluetooth do seu **notebook Windows** (Configurações → Bluetooth).
-2. Abra o **HemoCondata** no tablet e toque em **Conectar ao PC (Bluetooth)** → escolha o seu notebook.
-3. Toque em **Ex. 8276** (ou use **Galeria** com a foto real da folha `8276`).
-4. No notebook, abra o **Excel** (ou Google Sheets) e clique na célula `A1`.
-5. No tablet, toque em **DIGITAR HEMOGRAMA NO CONDATA** e solte o mouse/teclado.
-6. Ele vai preencher 15 colunas na sequência exata do Condata (deixando em branco as 3 colunas que correspondem a Plasmócitos, Linfócitos Atípicos e Eritoblastos).
+## Conexão com o PC
 
-## Sequência de envio (15 passos)
+1. Pareie o tablet no Bluetooth do PC (se precisar, toque em Tornar visível no app).
+2. Toque em Conectar PC e escolha o PC.
+3. A conexão fica num serviço em primeiro plano, com uma notificação fixa "HemoCondata". Ela continua com a tela apagada, com o tablet girado e com o app em segundo plano.
+4. Se a conexão cair, o app tenta reconectar ao último PC a cada 5 segundos por até 2 minutos.
+5. Para encerrar, toque em Desconectar no app ou na notificação.
 
-1. `Leucócitos Abs` (`WBC * 1000`) → `Tab`
-2. `Bastonetes` (`0`) → `Tab`
-3. `Segmentados` (`NEUT%` inteiro, fechado em 100%) → `Tab`
-4. `Linfócitos` (`LYMPH%` inteiro) → `Tab`
-5. `Monócitos` (`MONO%` inteiro) → `Tab`
-6. `Eosinófilos` (`EO%` inteiro) → `Tab`
-7. `Basófilos` (`BASO%` inteiro) → `Tab`
-8. `Plasmócitos` → *apenas `Tab` (mantém `0`)*
-9. `Linfócitos Atípicos` → *apenas `Tab` (mantém `0`)*
-10. `Hemácias` (`RBC`, com ponto) → `Tab`
-11. `Hemoglobinas` (`HGB`, com ponto) → `Tab`
-12. `Hematócritos` (`HCT`, com ponto) → `Tab`
-13. `RDW` (`RDW-CV`, com ponto) → `Tab`
-14. `Eritoblastos` → *apenas `Tab` (mantém `0`)*
-15. `Plaquetas` (`PLT * 1000`) → **PARA** (nunca clica em OK/Liberar/Assinar).
+## Uso diário
+
+1. Fotografe os laudos (ou abra da galeria). Cada laudo entra no fim da fila, na ordem das fotos.
+2. Em cada exame da fila, digite o final do pedido (o prefixo, ex. 433, fica salvo no aparelho e vale para todos). O exame passa de "Pedido a digitar" para "Pronto".
+3. Confira os valores. Tudo o que for alterado no formulário fica salvo no exame selecionado.
+4. No Condata, clique no campo Pedido da tela de inclusão.
+5. Toque em Iniciar fila e não mexa no PC até terminar.
+
+Controles durante o envio:
+
+- **Parar após atual**: termina o exame em andamento (inclui e volta ao Pedido) e para.
+- **Parar agora**: para na hora. O exame em andamento fica "Interrompido"; clique em Cancelar no Condata, deixe o cursor no Pedido e inicie a fila de novo para continuar.
+- **Pausa após Incluir**: tempo que o app espera o Condata salvar (padrão 2 s). Aumente se o PC estiver lento.
+
+Depois de digitados, os resultados ainda passam pela conferência na hora de assinar no Condata.
+
+## Sequência digitada por exame
+
+Começa com o cursor no campo Pedido:
+
+1. Pedido (prefixo + final) e TAB
+2. Exame `34` e TAB (pausa para abrir a aba Hemograma)
+3. Leucócitos Absolutos (`WBC * 1000`) e TAB
+4. Mielócitos: só TAB
+5. Metamielócitos: só TAB
+6. Bastonetes `0` e TAB
+7. Segmentados (`NEUT%` inteiro) e TAB; Neutr. Totais é preenchido pelo Condata
+8. Linfócitos, Monócitos, Eosinófilos, Basófilos (inteiros) com TAB
+9. Plasmócitos: só TAB
+10. Linfócitos Atípicos: só TAB
+11. Hemácias, Hemoglobinas, Hematócritos, RDW (com ponto) com TAB
+12. Eritoblastos: só TAB
+13. Plaquetas (`PLT * 1000`) e TAB
+14. Observação: só TAB
+15. Incluir: ENTER (pausa ajustável)
+16. 6 TABs até Cancelar e ENTER: o cursor volta ao Pedido para o próximo exame
+
+O diferencial é arredondado para inteiros fechando em exatamente 100% pelo método do maior resto. Em empate (ex. 8,5 e 0,5), sobe o que vem primeiro na ordem NEUT, LYMPH, MONO, EO, BASO.
+
+## Estrutura do código
+
+- `parser/SysmexParser`: lê o texto do OCR e aplica as regras (WBC e PLT x1000, diferencial em 100%, alerta de lâmina).
+- `condata/SequenciaCondata`: monta e valida a sequência de teclas acima.
+- `condata/FilaEnvioCondata`: envia os exames em sequência, com parar agora e parar após atual.
+- `bluetooth/BluetoothKeyboardManager`: teclado HID, conexão e reconexão automática.
+- `bluetooth/HidService`: serviço em primeiro plano que mantém conexão e fila vivas.
+- `model/RepositorioExames`: fila de exames em memória.
+- `PreferenciasApp`: prefixo, pausa do Incluir e último PC.
+
+Testes de unidade (`./gradlew test`): parser, sequência tecla por tecla e comportamento da fila.

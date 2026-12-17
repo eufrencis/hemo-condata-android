@@ -26,7 +26,7 @@
                 android:id="@+id/txtTituloItem"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Amostra #65"
+                android:text="Amostra 65"
                 android:textStyle="bold"
                 android:textSize="15sp" />
 
@@ -42,7 +42,7 @@
                 android:id="@+id/txtStatusItem"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Pendente"
+                android:text="Pedido a digitar"
                 android:textSize="12sp"
                 android:textStyle="bold"
                 android:paddingTop="2dp" />

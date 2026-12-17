@@ -22,7 +22,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Leitor Sysmex XN-550 → Teclado Bluetooth para Condata"
+            android:text="Leitor Sysmex XN-550 e teclado Bluetooth para o Condata"
             android:textSize="13sp"
             android:textColor="#666666"
             android:paddingBottom="12dp" />
@@ -63,7 +63,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:layout_marginEnd="6dp"
-                        android:text="Tornar Visível" />
+                        android:text="Tornar visível" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnConectarBluetooth"
@@ -175,6 +175,65 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical" />
+
+                <TextView
+                    android:id="@+id/txtStatusFila"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Antes de iniciar, clique no campo Pedido do Condata."
+                    android:textSize="13sp"
+                    android:textColor="#555555"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="8dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnIniciarFila"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:text="Iniciar fila"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="4dp">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnPararAposAtual"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp"
+                        android:text="Parar após atual"
+                        android:enabled="false" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnPararAgora"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Parar agora"
+                        android:textColor="#B71C1C"
+                        android:enabled="false" />
+                </LinearLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:hint="Pausa após Incluir (segundos)">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/edtPausaIncluir"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="numberDecimal" />
+                </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -226,7 +285,7 @@
 
                     <com.google.android.material.textfield.TextInputLayout
                         style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
-                        android:layout_width="90dp"
+                        android:layout_width="110dp"
                         android:layout_height="wrap_content"
                         android:hint="Prefixo">
 
@@ -234,7 +293,6 @@
                             android:id="@+id/edtPrefixoPedido"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="433"
                             android:inputType="number" />
                     </com.google.android.material.textfield.TextInputLayout>
 
@@ -244,7 +302,6 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:layout_marginStart="8dp"
-                        android:layout_marginEnd="8dp"
                         android:hint="Final do pedido">
 
                         <com.google.android.material.textfield.TextInputEditText
@@ -254,12 +311,6 @@
                             android:inputType="number" />
                     </com.google.android.material.textfield.TextInputLayout>
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnDigitarPedido"
-                        style="@style/Widget.Material3.Button.TonalButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Digitar ID" />
                 </LinearLayout>
 
                 <!-- Alerta de Lâmina -->
@@ -271,7 +322,7 @@
                     android:textColor="#856404"
                     android:padding="10dp"
                     android:textStyle="bold"
-                    android:text="ATENÇÃO: Laudo marcado como Positivo / IG > 0. Avaliar lâmina!"
+                    android:text="Laudo marcado como Positivo ou IG acima de 0. Avaliar lâmina."
                     android:visibility="gone"
                     android:layout_marginBottom="8dp" />
 
@@ -287,7 +338,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="LEUCOGRAMA (inteiros — diferencial = 100%)"
+                    android:text="LEUCOGRAMA (inteiros, diferencial = 100%)"
                     android:textStyle="bold"
                     android:textSize="13sp"
                     android:textColor="#1565C0"
@@ -431,7 +482,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="ERITOGRAMA (com ponto) e PLAQUETAS"
+                    android:text="ERITROGRAMA (com ponto) E PLAQUETAS"
                     android:textStyle="bold"
                     android:textSize="13sp"
                     android:textColor="#C62828"
@@ -526,16 +577,17 @@
                 <!-- Botão Principal -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnDigitarCondata"
+                    style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="match_parent"
-                    android:layout_height="60dp"
-                    android:text="DIGITAR HEMOGRAMA NO CONDATA"
+                    android:layout_height="56dp"
+                    android:text="Enviar só este exame"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Clique em Leucócitos Absolutos no Condata (ou na célula A1 do Excel para testar) e toque no botão acima. Plasmócitos, Linf. Atípicos e Eritoblastos são pulados sem alterar o 0."
+                    android:text="As alterações feitas aqui ficam salvas no exame selecionado. O envio começa no campo Pedido do Condata, inclui o resultado e volta ao Pedido."
                     android:textSize="12sp"
                     android:textColor="#666666"
                     android:paddingTop="8dp" />
