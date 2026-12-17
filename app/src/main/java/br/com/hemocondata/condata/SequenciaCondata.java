@@ -19,15 +19,16 @@ import br.com.hemocondata.model.Hemograma;
  *  Plasmócitos (TAB) -> Linfócitos Atípicos (TAB)
  *  Hemácias, Hemoglobinas, Hematócritos, RDW (cada um com TAB; VCM/HCM/CHCM não são campos)
  *  Eritoblastos (TAB) -> Plaquetas -> TAB -> Observação (TAB) -> Incluir (ENTER)
- *  Depois de salvar o cursor fica em Exame: 6 TABs até Cancelar -> ENTER -> volta ao Pedido
+ *  Depois de salvar: 2 TABs até Cancelar -> ENTER -> volta ao Pedido
  *
- * Com incluir = false ("Enviar só este exame") a digitação para com o cursor no botão
- * Incluir, para o usuário conferir na tela e apertar ENTER ele mesmo.
+ * Com voltarAoPedido = false ("Enviar só este exame") a digitação aperta o Incluir e para,
+ * sem ir até o Cancelar.
  */
 public final class SequenciaCondata {
 
     public static final String CODIGO_EXAME_HEMOGRAMA = "34";
-    public static final int TABS_DO_EXAME_ATE_CANCELAR = 6;
+    /** Depois do Incluir, 2 TABs levam ao botão Cancelar. */
+    public static final int TABS_APOS_INCLUIR_ATE_CANCELAR = 2;
 
     /** O Comdata só pula sozinho para o Exame quando o pedido está completo. */
     public static final int DIGITOS_DO_PEDIDO = 7;
@@ -75,11 +76,12 @@ public final class SequenciaCondata {
     /**
      * Monta os passos de digitação. Chame {@link #validar} antes.
      *
-     * @param incluir true = aperta Incluir e volta ao Pedido; false = para no botão Incluir
+     * @param voltarAoPedido true = depois do Incluir vai ao Cancelar e volta ao Pedido (fila);
+     *                       false = aperta o Incluir e para (envio avulso)
      * @throws IllegalArgumentException se algum valor tiver caractere que o teclado não digita
      */
     public static List<PassoTeclado> montar(Hemograma h, String prefixo, TemposCondata tempos,
-                                            boolean incluir) {
+                                            boolean voltarAoPedido) {
         List<PassoTeclado> p = new ArrayList<>();
 
         // Cabeçalho: pedido e exame
@@ -114,17 +116,17 @@ public final class SequenciaCondata {
         // Plaquetas e fechamento
         campo(p, String.valueOf(h.plaquetas), "Plaquetas", tempos);
         soTab(p, "Observação", tempos);
+        p.add(PassoTeclado.enter("Incluir"));
 
-        if (!incluir) {
-            return p; // cursor parado no botão Incluir
+        if (!voltarAoPedido) {
+            return p; // envio avulso: incluiu e para
         }
 
-        p.add(PassoTeclado.enter("Incluir"));
         p.add(PassoTeclado.pausa(tempos.aposIncluirMs, "Comdata salva o resultado"));
 
         // Volta para o Pedido pelo botão Cancelar
-        for (int i = 1; i <= TABS_DO_EXAME_ATE_CANCELAR; i++) {
-            soTab(p, "Até Cancelar " + i + "/" + TABS_DO_EXAME_ATE_CANCELAR, tempos);
+        for (int i = 1; i <= TABS_APOS_INCLUIR_ATE_CANCELAR; i++) {
+            soTab(p, "Até Cancelar " + i + "/" + TABS_APOS_INCLUIR_ATE_CANCELAR, tempos);
         }
         p.add(PassoTeclado.enter("Cancelar"));
         p.add(PassoTeclado.pausa(tempos.aposCancelarMs, "Comdata volta ao campo Pedido"));

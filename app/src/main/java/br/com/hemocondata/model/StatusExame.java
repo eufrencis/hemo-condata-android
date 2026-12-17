@@ -17,9 +17,6 @@ public enum StatusExame {
     /** Digitado e incluído no Comdata. */
     ENVIADO("Enviado"),
 
-    /** "Enviar só este exame": tudo digitado, falta o usuário apertar Incluir no Comdata. */
-    FALTA_INCLUIR("Digitado, falta Incluir"),
-
     /** O envio foi parado no meio; é preciso cancelar no Comdata e enviar de novo. */
     INTERROMPIDO("Interrompido");
 

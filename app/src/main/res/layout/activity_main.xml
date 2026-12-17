@@ -658,7 +658,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="As alterações feitas aqui ficam salvas no exame selecionado. Enviar só este exame digita tudo e para no botão Incluir, para você conferir e apertar Enter no Comdata."
+                    android:text="As alterações feitas aqui ficam salvas no exame selecionado. Enviar só este exame digita e inclui o exame selecionado, e para depois do Incluir."
                     android:textSize="12sp"
                     android:textColor="#666666"
                     android:paddingTop="8dp" />

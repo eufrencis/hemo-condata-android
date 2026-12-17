@@ -3,6 +3,7 @@ package br.com.hemocondata.condata;
 import org.junit.Test;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import br.com.hemocondata.model.Hemograma;
@@ -72,7 +73,7 @@ public class SequenciaCondataTest {
                 "337000", "TAB",           // Plaquetas
                 "TAB",                     // Observação
                 "ENTER",                   // Incluir
-                "TAB", "TAB", "TAB", "TAB", "TAB", "TAB", // do Exame até Cancelar
+                "TAB", "TAB",              // até Cancelar
                 "ENTER"                    // Cancelar -> volta ao Pedido
         );
         assertEquals(esperado, teclas(passos));
@@ -95,13 +96,12 @@ public class SequenciaCondataTest {
     }
 
     @Test
-    public void envioAvulsoParaNoBotaoIncluir() {
+    public void envioAvulsoApertaIncluirEPara() {
         List<String> t = teclas(SequenciaCondata.montar(exame8276(), "433", TemposCondata.semPausas(), false));
 
-        // termina no TAB da Observação: cursor no Incluir, sem ENTER e sem Cancelar
-        assertFalse(t.contains("ENTER"));
-        assertEquals("337000", t.get(t.size() - 3)); // Plaquetas, TAB, TAB da Observação
-        assertEquals(List.of("TAB", "TAB"), t.subList(t.size() - 2, t.size()));
+        // termina com Plaquetas, TAB, TAB da Observação e ENTER no Incluir; sem ir ao Cancelar
+        assertEquals(List.of("337000", "TAB", "TAB", "ENTER"), t.subList(t.size() - 4, t.size()));
+        assertEquals(1, Collections.frequency(t, "ENTER"));
     }
 
     @Test

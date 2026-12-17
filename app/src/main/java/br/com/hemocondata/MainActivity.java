@@ -562,8 +562,8 @@ public class MainActivity extends AppCompatActivity implements HidService.Ouvint
     }
 
     /**
-     * Digita só o exame do formulário e para no botão Incluir,
-     * para o usuário conferir na tela do Comdata e apertar Enter.
+     * Digita só o exame do formulário, aperta Incluir e para
+     * (não volta ao Pedido).
      */
     private void enviarSoEsteExame() {
         if (!podeEnviar()) return;
@@ -608,8 +608,7 @@ public class MainActivity extends AppCompatActivity implements HidService.Ouvint
         if (incluir) {
             msg.append(exames.size() == 1 ? "1 exame será enviado." : exames.size() + " exames serão enviados.");
         } else {
-            msg.append("O app vai preencher o exame e parar no botão Incluir. "
-                    + "Confira e aperte Enter no Comdata.");
+            msg.append("O app vai digitar e incluir este exame, e parar depois do Incluir.");
         }
 
         boolean temInterrompido = false;
@@ -637,7 +636,7 @@ public class MainActivity extends AppCompatActivity implements HidService.Ouvint
     }
 
     /**
-     * @param incluir true = fila (inclui e volta ao Pedido); false = para no botão Incluir
+     * @param incluir true = fila (inclui e volta ao Pedido); false = avulso (inclui e para)
      */
     private void executarEnvio(List<Hemograma> exames, boolean incluir) {
         if (servico == null) return;
@@ -645,12 +644,11 @@ public class MainActivity extends AppCompatActivity implements HidService.Ouvint
         // Os passos são montados agora; mudanças feitas durante o envio não entram
         String prefixo = getPrefixo();
         TemposCondata tempos = preferencias.getTempos();
-        StatusExame statusFinal = incluir ? StatusExame.ENVIADO : StatusExame.FALTA_INCLUIR;
         List<FilaEnvioCondata.Item> itens = new ArrayList<>();
         try {
             for (Hemograma h : exames) {
                 itens.add(new FilaEnvioCondata.Item(h,
-                        SequenciaCondata.montar(h, prefixo, tempos, incluir), statusFinal));
+                        SequenciaCondata.montar(h, prefixo, tempos, incluir), incluir));
             }
         } catch (IllegalArgumentException e) {
             new AlertDialog.Builder(this)
@@ -768,7 +766,6 @@ public class MainActivity extends AppCompatActivity implements HidService.Ouvint
             case PRONTO:       return Color.parseColor("#1565C0");
             case ENVIANDO:     return Color.parseColor("#6A1B9A");
             case ENVIADO:      return Color.parseColor("#1B5E20");
-            case FALTA_INCLUIR: return Color.parseColor("#00695C");
             case INTERROMPIDO: return Color.parseColor("#B71C1C");
             default:           return Color.parseColor("#E65100"); // pedido a digitar
         }

@@ -34,17 +34,17 @@ public class FilaEnvioCondata {
     public static final class Item {
         public final Hemograma exame;
         public final List<PassoTeclado> passos;
-        /** Status quando a digitação termina: ENVIADO na fila, FALTA_INCLUIR no envio avulso. */
-        public final StatusExame statusAoTerminar;
+        /** false no envio avulso: o exame é incluído e o cursor não volta ao Pedido. */
+        public final boolean voltaAoPedido;
 
         public Item(Hemograma exame, List<PassoTeclado> passos) {
-            this(exame, passos, StatusExame.ENVIADO);
+            this(exame, passos, true);
         }
 
-        public Item(Hemograma exame, List<PassoTeclado> passos, StatusExame statusAoTerminar) {
+        public Item(Hemograma exame, List<PassoTeclado> passos, boolean voltaAoPedido) {
             this.exame = exame;
             this.passos = passos;
-            this.statusAoTerminar = statusAoTerminar;
+            this.voltaAoPedido = voltaAoPedido;
         }
     }
 
@@ -112,7 +112,7 @@ public class FilaEnvioCondata {
             atualizarStatus(item.exame, StatusExame.ENVIANDO);
             try {
                 executarPassos(item.passos);
-                atualizarStatus(item.exame, item.statusAoTerminar);
+                atualizarStatus(item.exame, StatusExame.ENVIADO);
                 enviados++;
             } catch (InterruptedException e) {
                 atualizarStatus(item.exame, StatusExame.INTERROMPIDO);
@@ -126,9 +126,9 @@ public class FilaEnvioCondata {
                 return;
             }
         }
-        if (itens.size() == 1 && itens.get(0).statusAoTerminar == StatusExame.FALTA_INCLUIR) {
-            finalizar(true, "Exame digitado. Confira no Comdata e aperte Incluir. "
-                    + "Depois clique em Cancelar para voltar ao Pedido.");
+        if (itens.size() == 1 && !itens.get(0).voltaAoPedido) {
+            finalizar(true, "Exame incluído no Comdata. Para enviar outro, "
+                    + "clique em Cancelar e deixe o cursor no Pedido.");
         } else {
             finalizar(true, "Fila concluída: " + enviados + " exame(s) enviado(s).");
         }

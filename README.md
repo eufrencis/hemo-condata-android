@@ -32,7 +32,7 @@ Controles durante o envio:
 - **Parar após o exame atual**: termina o exame em andamento (inclui e volta ao Pedido) e para.
 - **Cancelar digitação**: durante o envio, os botões Iniciar fila e Enviar só este exame viram Cancelar digitação. A digitação para na hora e o exame em andamento fica "Interrompido"; clique em Cancelar no Comdata, deixe o cursor no Pedido e envie de novo.
 
-**Enviar só este exame** (no card de conferência) digita o exame selecionado e para com o cursor no botão Incluir, para você conferir na tela e apertar Enter. Depois clique em Cancelar no Comdata para voltar ao Pedido. O exame fica como "Digitado, falta Incluir" e a fila não digita ele de novo.
+**Enviar só este exame** (no card de conferência) digita o exame selecionado, aperta Incluir e para ali, sem voltar ao Pedido. Para enviar outro depois, clique em Cancelar no Comdata e deixe o cursor no Pedido.
 
 ## Tempos de digitação
 
@@ -68,7 +68,7 @@ Começa com o cursor no campo Pedido:
 13. Plaquetas (`PLT * 1000`) e TAB
 14. Observação: só TAB
 15. Incluir: ENTER
-16. 6 TABs até Cancelar e ENTER: o cursor volta ao Pedido para o próximo exame
+16. 2 TABs até Cancelar e ENTER: o cursor volta ao Pedido para o próximo exame
 
 O diferencial é arredondado para inteiros fechando em exatamente 100% pelo método do maior resto. Em empate (ex. 8,5 e 0,5), sobe o que vem primeiro na ordem NEUT, LYMPH, MONO, EO, BASO.
 

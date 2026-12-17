@@ -116,7 +116,7 @@ public class FilaEnvioCondataTest {
     }
 
     @Test
-    public void envioAvulsoFicaComoFaltaIncluir() throws Exception {
+    public void envioAvulsoIncluiEPara() throws Exception {
         TecladoFalso teclado = new TecladoFalso();
         Resultado r = new Resultado();
         FilaEnvioCondata fila = new FilaEnvioCondata(teclado, Runnable::run, r);
@@ -124,13 +124,14 @@ public class FilaEnvioCondataTest {
         Hemograma a = exame("1111");
         fila.iniciar(List.of(new FilaEnvioCondata.Item(a,
                 SequenciaCondata.montar(a, "433", TemposCondata.semPausas(), false),
-                StatusExame.FALTA_INCLUIR)));
+                false)));
         assertTrue(r.fim.await(5, TimeUnit.SECONDS));
 
         assertTrue(r.concluida);
-        assertEquals(StatusExame.FALTA_INCLUIR, a.status);
-        assertFalse(teclado.teclas.contains("ENTER"));
+        assertEquals(StatusExame.ENVIADO, a.status);
+        assertEquals("ENTER", teclado.teclas.get(teclado.teclas.size() - 1)); // Incluir
         assertFalse(a.status.aguardandoEnvio()); // a fila não digita de novo
+        assertTrue(r.mensagem.startsWith("Exame incluído"));
         fila.encerrar();
     }
 
