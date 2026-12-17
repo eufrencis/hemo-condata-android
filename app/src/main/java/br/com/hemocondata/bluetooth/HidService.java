@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import br.com.hemocondata.MainActivity;
+import br.com.hemocondata.R;
 import br.com.hemocondata.condata.FilaEnvioCondata;
 import br.com.hemocondata.model.Hemograma;
 
@@ -244,7 +245,7 @@ public class HidService extends Service
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
 
         return new NotificationCompat.Builder(this, CANAL_NOTIFICACAO)
-                .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
+                .setSmallIcon(R.drawable.ic_stat_hemocondata)
                 .setContentTitle("HemoCondata")
                 .setContentText(ultimaMensagem)
                 .setContentIntent(piAbrir)

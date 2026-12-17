@@ -19,6 +19,9 @@ import br.com.hemocondata.model.Hemograma;
  *  Hemácias, Hemoglobinas, Hematócritos, RDW (cada um com TAB; VCM/HCM/CHCM não são campos)
  *  Eritoblastos (TAB) -> Plaquetas -> TAB -> Observação (TAB) -> Incluir (ENTER)
  *  Depois de salvar o cursor fica em Exame: 6 TABs até Cancelar -> ENTER -> volta ao Pedido
+ *
+ * Com incluir = false ("Enviar só este exame") a digitação para com o cursor no botão
+ * Incluir, para o usuário conferir na tela e apertar ENTER ele mesmo.
  */
 public final class SequenciaCondata {
 
@@ -57,12 +60,19 @@ public final class SequenciaCondata {
         return problemas;
     }
 
+    /** Sequência da fila: inclui o exame e volta ao Pedido. */
+    public static List<PassoTeclado> montar(Hemograma h, String prefixo, TemposCondata tempos) {
+        return montar(h, prefixo, tempos, true);
+    }
+
     /**
      * Monta os passos de digitação. Chame {@link #validar} antes.
      *
+     * @param incluir true = aperta Incluir e volta ao Pedido; false = para no botão Incluir
      * @throws IllegalArgumentException se algum valor tiver caractere que o teclado não digita
      */
-    public static List<PassoTeclado> montar(Hemograma h, String prefixo, TemposCondata tempos) {
+    public static List<PassoTeclado> montar(Hemograma h, String prefixo, TemposCondata tempos,
+                                            boolean incluir) {
         List<PassoTeclado> p = new ArrayList<>();
 
         // Cabeçalho: pedido e exame
@@ -94,6 +104,11 @@ public final class SequenciaCondata {
         // Plaquetas e fechamento
         campo(p, String.valueOf(h.plaquetas), "Plaquetas", tempos);
         soTab(p, "Observação", tempos);
+
+        if (!incluir) {
+            return p; // cursor parado no botão Incluir
+        }
+
         p.add(PassoTeclado.enter("Incluir"));
         p.add(PassoTeclado.pausa(tempos.aposIncluirMs, "Condata salva o resultado"));
 
@@ -107,10 +122,13 @@ public final class SequenciaCondata {
         return p;
     }
 
-    /** Digita o valor e dá TAB. */
+    /** Digita o valor, espera o Condata processar e dá TAB. */
     private static void campo(List<PassoTeclado> p, String valor, String nome, TemposCondata t) {
         verificarCaracteres(valor, nome);
         p.add(PassoTeclado.texto(valor, nome));
+        if (t.entreCamposMs > 0) {
+            p.add(PassoTeclado.pausa(t.entreCamposMs, "Antes do TAB"));
+        }
         soTab(p, nome, t);
     }
 
@@ -118,7 +136,7 @@ public final class SequenciaCondata {
     private static void soTab(List<PassoTeclado> p, String nome, TemposCondata t) {
         p.add(PassoTeclado.tab(nome));
         if (t.entreCamposMs > 0) {
-            p.add(PassoTeclado.pausa(t.entreCamposMs, "Troca de campo"));
+            p.add(PassoTeclado.pausa(t.entreCamposMs, "Depois do TAB"));
         }
     }
 

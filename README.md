@@ -31,7 +31,21 @@ Controles durante o envio:
 
 - **Parar após atual**: termina o exame em andamento (inclui e volta ao Pedido) e para.
 - **Parar agora**: para na hora. O exame em andamento fica "Interrompido"; clique em Cancelar no Condata, deixe o cursor no Pedido e inicie a fila de novo para continuar.
-- **Pausa após Incluir**: tempo que o app espera o Condata salvar (padrão 2 s). Aumente se o PC estiver lento.
+
+**Enviar só este exame** (no card de conferência) digita o exame selecionado e para com o cursor no botão Incluir, para você conferir na tela e apertar Enter. Depois clique em Cancelar no Condata para voltar ao Pedido. O exame fica como "Digitado, falta Incluir" e a fila não digita ele de novo.
+
+## Tempos de digitação
+
+Ajustáveis no card da fila, em segundos. O objetivo é ser confiável, não rápido: se o Condata pular campos, aumente o tempo do ponto onde pulou.
+
+| Tempo | Padrão | Quando é usado |
+|---|---|---|
+| Após pedido | 2 | Depois do TAB do pedido, enquanto o Condata busca o paciente |
+| Após exame | 1,5 | Depois do TAB do exame 34, enquanto abre a aba Hemograma |
+| Entre campos | 0,3 | Antes e depois de cada TAB |
+| Após Incluir | 2 | Depois do Enter no Incluir, enquanto o Condata salva |
+
+Com os padrões, cada exame leva perto de 25 segundos.
 
 Depois de digitados, os resultados ainda passam pela conferência na hora de assinar no Condata.
 
@@ -40,7 +54,7 @@ Depois de digitados, os resultados ainda passam pela conferência na hora de ass
 Começa com o cursor no campo Pedido:
 
 1. Pedido (prefixo + final) e TAB
-2. Exame `34` e TAB (pausa para abrir a aba Hemograma)
+2. Exame `34` e TAB
 3. Leucócitos Absolutos (`WBC * 1000`) e TAB
 4. Mielócitos: só TAB
 5. Metamielócitos: só TAB
@@ -53,7 +67,7 @@ Começa com o cursor no campo Pedido:
 12. Eritoblastos: só TAB
 13. Plaquetas (`PLT * 1000`) e TAB
 14. Observação: só TAB
-15. Incluir: ENTER (pausa ajustável)
+15. Incluir: ENTER
 16. 6 TABs até Cancelar e ENTER: o cursor volta ao Pedido para o próximo exame
 
 O diferencial é arredondado para inteiros fechando em exatamente 100% pelo método do maior resto. Em empate (ex. 8,5 e 0,5), sobe o que vem primeiro na ordem NEUT, LYMPH, MONO, EO, BASO.

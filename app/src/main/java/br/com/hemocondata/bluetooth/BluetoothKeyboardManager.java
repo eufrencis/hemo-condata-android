@@ -75,8 +75,8 @@ public class BluetoothKeyboardManager implements TecladoHid {
     private static final byte KEY_TAB = 0x2B;
     private static final byte KEY_ENTER = 0x28;
 
-    private static final long TECLA_PRESSIONADA_MS = 25;
-    private static final long ENTRE_TECLAS_MS = 25;
+    private static final long TECLA_PRESSIONADA_MS = 40;
+    private static final long ENTRE_TECLAS_MS = 40;
 
     private static final long INTERVALO_RECONEXAO_MS = 5000;
     private static final int MAX_TENTATIVAS_RECONEXAO = 24; // 24 x 5 s = 2 minutos

@@ -34,10 +34,17 @@ public class FilaEnvioCondata {
     public static final class Item {
         public final Hemograma exame;
         public final List<PassoTeclado> passos;
+        /** Status quando a digitação termina: ENVIADO na fila, FALTA_INCLUIR no envio avulso. */
+        public final StatusExame statusAoTerminar;
 
         public Item(Hemograma exame, List<PassoTeclado> passos) {
+            this(exame, passos, StatusExame.ENVIADO);
+        }
+
+        public Item(Hemograma exame, List<PassoTeclado> passos, StatusExame statusAoTerminar) {
             this.exame = exame;
             this.passos = passos;
+            this.statusAoTerminar = statusAoTerminar;
         }
     }
 
@@ -105,7 +112,7 @@ public class FilaEnvioCondata {
             atualizarStatus(item.exame, StatusExame.ENVIANDO);
             try {
                 executarPassos(item.passos);
-                atualizarStatus(item.exame, StatusExame.ENVIADO);
+                atualizarStatus(item.exame, item.statusAoTerminar);
                 enviados++;
             } catch (InterruptedException e) {
                 atualizarStatus(item.exame, StatusExame.INTERROMPIDO);
@@ -119,7 +126,12 @@ public class FilaEnvioCondata {
                 return;
             }
         }
-        finalizar(true, "Fila concluída: " + enviados + " exame(s) enviado(s).");
+        if (itens.size() == 1 && itens.get(0).statusAoTerminar == StatusExame.FALTA_INCLUIR) {
+            finalizar(true, "Exame digitado. Confira no Condata e aperte Incluir. "
+                    + "Depois clique em Cancelar para voltar ao Pedido.");
+        } else {
+            finalizar(true, "Fila concluída: " + enviados + " exame(s) enviado(s).");
+        }
     }
 
     private void executarPassos(List<PassoTeclado> passos) throws InterruptedException {

@@ -80,7 +80,8 @@ public class SequenciaCondataTest {
 
     @Test
     public void deveTerPausaDepoisDoIncluir() {
-        List<PassoTeclado> passos = SequenciaCondata.montar(exame8276(), "433", TemposCondata.padrao(2500));
+        List<PassoTeclado> passos = SequenciaCondata.montar(exame8276(), "433",
+                new TemposCondata(0, 0, 0, 2500, 0));
         int idxIncluir = -1;
         for (int i = 0; i < passos.size(); i++) {
             if (passos.get(i).tipo == PassoTeclado.Tipo.ENTER && "Incluir".equals(passos.get(i).descricao)) {
@@ -91,6 +92,38 @@ public class SequenciaCondataTest {
         PassoTeclado seguinte = passos.get(idxIncluir + 1);
         assertEquals(PassoTeclado.Tipo.PAUSA, seguinte.tipo);
         assertEquals(2500, seguinte.pausaMs);
+    }
+
+    @Test
+    public void envioAvulsoParaNoBotaoIncluir() {
+        List<String> t = teclas(SequenciaCondata.montar(exame8276(), "433", TemposCondata.semPausas(), false));
+
+        // termina no TAB da Observação: cursor no Incluir, sem ENTER e sem Cancelar
+        assertFalse(t.contains("ENTER"));
+        assertEquals("337000", t.get(t.size() - 3)); // Plaquetas, TAB, TAB da Observação
+        assertEquals(List.of("TAB", "TAB"), t.subList(t.size() - 2, t.size()));
+    }
+
+    @Test
+    public void devePausarAntesEDepoisDeCadaTab() {
+        TemposCondata tempos = new TemposCondata(2000, 1500, 300, 2000, 1000);
+        List<PassoTeclado> passos = SequenciaCondata.montar(exame8276(), "433", tempos);
+
+        // Pedido: texto, pausa 300, TAB, pausa 300, pausa 2000 (busca do paciente)
+        assertEquals(PassoTeclado.Tipo.TEXTO, passos.get(0).tipo);
+        assertEquals(300, passos.get(1).pausaMs);
+        assertEquals(PassoTeclado.Tipo.TAB, passos.get(2).tipo);
+        assertEquals(300, passos.get(3).pausaMs);
+        assertEquals(2000, passos.get(4).pausaMs);
+        assertEquals("34", passos.get(5).texto);
+
+        // Nenhum TAB pode vir colado em outro TAB ou num texto
+        for (int i = 1; i < passos.size(); i++) {
+            if (passos.get(i).tipo == PassoTeclado.Tipo.TAB) {
+                assertEquals("TAB sem pausa antes no passo " + i,
+                        PassoTeclado.Tipo.PAUSA, passos.get(i - 1).tipo);
+            }
+        }
     }
 
     @Test

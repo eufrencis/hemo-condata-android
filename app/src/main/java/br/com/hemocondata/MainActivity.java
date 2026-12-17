@@ -64,8 +64,11 @@ public class MainActivity extends AppCompatActivity implements HidService.Ouvint
     private static final String ESTADO_FOTO_URI = "foto_uri";
     private static final String ESTADO_SELECIONADO = "exame_selecionado";
 
-    private static final long PAUSA_MINIMA_MS = 500;
-    private static final long PAUSA_MAXIMA_MS = 15000;
+    // Limites dos tempos ajustáveis na tela (ms)
+    private static final long TEMPO_MINIMO_MS = 500;
+    private static final long TEMPO_MAXIMO_MS = 15000;
+    private static final long TEMPO_CAMPOS_MINIMO_MS = 50;
+    private static final long TEMPO_CAMPOS_MAXIMO_MS = 3000;
 
     // Views
     private TextView txtStatusBluetooth, txtAlertaLamina, txtAvisoAjuste, txtSomaDiferencial;
@@ -74,7 +77,8 @@ public class MainActivity extends AppCompatActivity implements HidService.Ouvint
     private Button btnConectarBluetooth, btnIniciarFila, btnPararAposAtual, btnPararAgora;
     private Button btnLimparFila, btnDigitarCondata;
 
-    private EditText edtPrefixoPedido, edtFinalPedido, edtPausaIncluir;
+    private EditText edtPrefixoPedido, edtFinalPedido;
+    private EditText edtTempoPedido, edtTempoExame, edtTempoCampos, edtTempoIncluir;
     private EditText edtLeucocitos, edtBastonetes, edtSegmentados, edtLinfocitos,
             edtMonocitos, edtEosinofilos, edtBasofilos;
     private EditText edtHemacias, edtHemoglobina, edtHematocrito, edtRdw, edtPlaquetas;
@@ -226,7 +230,10 @@ public class MainActivity extends AppCompatActivity implements HidService.Ouvint
 
         edtPrefixoPedido = findViewById(R.id.edtPrefixoPedido);
         edtFinalPedido = findViewById(R.id.edtFinalPedido);
-        edtPausaIncluir = findViewById(R.id.edtPausaIncluir);
+        edtTempoPedido = findViewById(R.id.edtTempoPedido);
+        edtTempoExame = findViewById(R.id.edtTempoExame);
+        edtTempoCampos = findViewById(R.id.edtTempoCampos);
+        edtTempoIncluir = findViewById(R.id.edtTempoIncluir);
 
         edtLeucocitos = findViewById(R.id.edtLeucocitos);
         edtBastonetes = findViewById(R.id.edtBastonetes);
@@ -245,7 +252,10 @@ public class MainActivity extends AppCompatActivity implements HidService.Ouvint
 
     private void carregarPreferencias() {
         edtPrefixoPedido.setText(preferencias.getPrefixo());
-        edtPausaIncluir.setText(formatarSegundos(preferencias.getPausaIncluirMs()));
+        edtTempoPedido.setText(formatarSegundos(preferencias.getTempoMs(PreferenciasApp.TEMPO_APOS_PEDIDO)));
+        edtTempoExame.setText(formatarSegundos(preferencias.getTempoMs(PreferenciasApp.TEMPO_APOS_EXAME)));
+        edtTempoCampos.setText(formatarSegundos(preferencias.getTempoMs(PreferenciasApp.TEMPO_ENTRE_CAMPOS)));
+        edtTempoIncluir.setText(formatarSegundos(preferencias.getTempoMs(PreferenciasApp.TEMPO_APOS_INCLUIR)));
     }
 
     private void configurarBotoes() {
@@ -302,10 +312,19 @@ public class MainActivity extends AppCompatActivity implements HidService.Ouvint
             atualizarListaFila();
         }));
 
-        edtPausaIncluir.addTextChangedListener(new TextWatcherSimples(() -> {
-            Long ms = lerSegundosEmMs(edtPausaIncluir.getText().toString());
+        salvarTempoAoDigitar(edtTempoPedido, PreferenciasApp.TEMPO_APOS_PEDIDO, TEMPO_MINIMO_MS, TEMPO_MAXIMO_MS);
+        salvarTempoAoDigitar(edtTempoExame, PreferenciasApp.TEMPO_APOS_EXAME, TEMPO_MINIMO_MS, TEMPO_MAXIMO_MS);
+        salvarTempoAoDigitar(edtTempoCampos, PreferenciasApp.TEMPO_ENTRE_CAMPOS,
+                TEMPO_CAMPOS_MINIMO_MS, TEMPO_CAMPOS_MAXIMO_MS);
+        salvarTempoAoDigitar(edtTempoIncluir, PreferenciasApp.TEMPO_APOS_INCLUIR, TEMPO_MINIMO_MS, TEMPO_MAXIMO_MS);
+    }
+
+    /** Salva o tempo no aparelho a cada alteração; valores fora dos limites são ajustados. */
+    private void salvarTempoAoDigitar(EditText campo, String chave, long minMs, long maxMs) {
+        campo.addTextChangedListener(new TextWatcherSimples(() -> {
+            Long ms = lerSegundosEmMs(campo.getText().toString(), minMs, maxMs);
             if (ms != null) {
-                preferencias.setPausaIncluirMs(ms);
+                preferencias.setTempoMs(chave, ms);
             }
         }));
     }
@@ -521,10 +540,13 @@ public class MainActivity extends AppCompatActivity implements HidService.Ouvint
                     Toast.LENGTH_LONG).show();
             return;
         }
-        confirmarEEnviar(prontos, semPedido);
+        confirmarEEnviar(prontos, semPedido, true);
     }
 
-    /** Envia só o exame do formulário (útil para testar ou reenviar um exame). */
+    /**
+     * Digita só o exame do formulário e para no botão Incluir,
+     * para o usuário conferir na tela do Condata e apertar Enter.
+     */
     private void enviarSoEsteExame() {
         if (!podeEnviar()) return;
 
@@ -547,7 +569,7 @@ public class MainActivity extends AppCompatActivity implements HidService.Ouvint
                     .show();
             return;
         }
-        confirmarEEnviar(Collections.singletonList(h), 0);
+        confirmarEEnviar(Collections.singletonList(h), 0, false);
     }
 
     private boolean podeEnviar() {
@@ -562,10 +584,15 @@ public class MainActivity extends AppCompatActivity implements HidService.Ouvint
         return true;
     }
 
-    private void confirmarEEnviar(List<Hemograma> exames, int semPedido) {
+    private void confirmarEEnviar(List<Hemograma> exames, int semPedido, boolean incluir) {
         StringBuilder msg = new StringBuilder();
         msg.append("Clique no campo Pedido do Condata e não mexa no PC até terminar.\n\n");
-        msg.append(exames.size() == 1 ? "1 exame será enviado." : exames.size() + " exames serão enviados.");
+        if (incluir) {
+            msg.append(exames.size() == 1 ? "1 exame será enviado." : exames.size() + " exames serão enviados.");
+        } else {
+            msg.append("O app vai preencher o exame e parar no botão Incluir. "
+                    + "Confira e aperte Enter no Condata.");
+        }
 
         boolean temInterrompido = false;
         boolean temEnviado = false;
@@ -586,21 +613,26 @@ public class MainActivity extends AppCompatActivity implements HidService.Ouvint
         new AlertDialog.Builder(this)
                 .setTitle("Enviar ao Condata")
                 .setMessage(msg.toString())
-                .setPositiveButton("Enviar", (d, w) -> executarEnvio(exames))
+                .setPositiveButton("Enviar", (d, w) -> executarEnvio(exames, incluir))
                 .setNegativeButton("Cancelar", null)
                 .show();
     }
 
-    private void executarEnvio(List<Hemograma> exames) {
+    /**
+     * @param incluir true = fila (inclui e volta ao Pedido); false = para no botão Incluir
+     */
+    private void executarEnvio(List<Hemograma> exames, boolean incluir) {
         if (servico == null) return;
 
         // Os passos são montados agora; mudanças feitas durante o envio não entram
         String prefixo = getPrefixo();
-        TemposCondata tempos = TemposCondata.padrao(preferencias.getPausaIncluirMs());
+        TemposCondata tempos = preferencias.getTempos();
+        StatusExame statusFinal = incluir ? StatusExame.ENVIADO : StatusExame.FALTA_INCLUIR;
         List<FilaEnvioCondata.Item> itens = new ArrayList<>();
         try {
             for (Hemograma h : exames) {
-                itens.add(new FilaEnvioCondata.Item(h, SequenciaCondata.montar(h, prefixo, tempos)));
+                itens.add(new FilaEnvioCondata.Item(h,
+                        SequenciaCondata.montar(h, prefixo, tempos, incluir), statusFinal));
             }
         } catch (IllegalArgumentException e) {
             new AlertDialog.Builder(this)
@@ -708,6 +740,7 @@ public class MainActivity extends AppCompatActivity implements HidService.Ouvint
             case PRONTO:       return Color.parseColor("#1565C0");
             case ENVIANDO:     return Color.parseColor("#6A1B9A");
             case ENVIADO:      return Color.parseColor("#1B5E20");
+            case FALTA_INCLUIR: return Color.parseColor("#00695C");
             case INTERROMPIDO: return Color.parseColor("#B71C1C");
             default:           return Color.parseColor("#E65100"); // pedido a digitar
         }
@@ -910,19 +943,21 @@ public class MainActivity extends AppCompatActivity implements HidService.Ouvint
     }
 
     /** Converte "2" ou "1,5" segundos em milissegundos, dentro dos limites. Null se inválido. */
-    private Long lerSegundosEmMs(String texto) {
+    private Long lerSegundosEmMs(String texto, long minMs, long maxMs) {
         try {
             double s = Double.parseDouble(texto.trim().replace(",", "."));
             long ms = Math.round(s * 1000);
-            return Math.max(PAUSA_MINIMA_MS, Math.min(PAUSA_MAXIMA_MS, ms));
+            return Math.max(minMs, Math.min(maxMs, ms));
         } catch (NumberFormatException e) {
             return null;
         }
     }
 
+    /** 2000 -> "2", 1500 -> "1.5", 300 -> "0.3", 50 -> "0.05". */
     private String formatarSegundos(long ms) {
-        if (ms % 1000 == 0) return String.valueOf(ms / 1000);
-        return String.format(Locale.US, "%.1f", ms / 1000.0);
+        String s = String.format(Locale.US, "%.2f", ms / 1000.0);
+        s = s.replaceAll("0+$", "");
+        return s.endsWith(".") ? s.substring(0, s.length() - 1) : s;
     }
 
     /** TextWatcher que só precisa do "depois que o texto mudou". */
