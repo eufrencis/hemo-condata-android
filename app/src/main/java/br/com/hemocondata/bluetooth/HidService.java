@@ -80,7 +80,7 @@ public class HidService extends Service
 
         // Mantém o processador ligado durante a fila, mesmo com a tela apagada
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
-        wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "HemoCondata:fila");
+        wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "HemoComdata:fila");
         wakeLock.setReferenceCounted(false);
     }
 
@@ -246,7 +246,7 @@ public class HidService extends Service
 
         return new NotificationCompat.Builder(this, CANAL_NOTIFICACAO)
                 .setSmallIcon(R.drawable.ic_stat_hemocondata)
-                .setContentTitle("HemoCondata")
+                .setContentTitle("HemoComdata")
                 .setContentText(ultimaMensagem)
                 .setContentIntent(piAbrir)
                 .addAction(0, "Desconectar", piDesconectar)

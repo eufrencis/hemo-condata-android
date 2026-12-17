@@ -1,6 +1,6 @@
-# HemoCondata (Android + Bluetooth HID)
+# HemoComdata (Android + Bluetooth HID)
 
-App Android offline que lê laudos impressos do Sysmex XN-550 (OCR do Google ML Kit) e digita os resultados no Condata funcionando como um teclado Bluetooth (`BluetoothHidDevice`), sem instalar nada no PC.
+App Android offline que lê laudos impressos do Sysmex XN-550 (OCR do Google ML Kit) e digita os resultados no Comdata funcionando como um teclado Bluetooth (`BluetoothHidDevice`), sem instalar nada no PC.
 
 ## Como abrir e rodar no tablet
 
@@ -15,7 +15,7 @@ Na primeira abertura o app pede as permissões de câmera, Bluetooth e notifica�
 
 1. Pareie o tablet no Bluetooth do PC (se precisar, toque em Tornar visível no app).
 2. Toque em Conectar PC e escolha o PC.
-3. A conexão fica num serviço em primeiro plano, com uma notificação fixa "HemoCondata". Ela continua com a tela apagada, com o tablet girado e com o app em segundo plano.
+3. A conexão fica num serviço em primeiro plano, com uma notificação fixa "HemoComdata". Ela continua com a tela apagada, com o tablet girado e com o app em segundo plano.
 4. Se a conexão cair, o app tenta reconectar ao último PC a cada 5 segundos por até 2 minutos.
 5. Para encerrar, toque em Desconectar no app ou na notificação.
 
@@ -24,42 +24,42 @@ Na primeira abertura o app pede as permissões de câmera, Bluetooth e notifica�
 1. Fotografe os laudos (ou abra da galeria). Cada laudo entra no fim da fila, na ordem das fotos.
 2. Em cada exame da fila, digite o final do pedido (o prefixo, ex. 433, fica salvo no aparelho e vale para todos). O exame passa de "Pedido a digitar" para "Pronto".
 3. Confira os valores. Tudo o que for alterado no formulário fica salvo no exame selecionado.
-4. No Condata, clique no campo Pedido da tela de inclusão.
+4. No Comdata, clique no campo Pedido da tela de inclusão.
 5. Toque em Iniciar fila e não mexa no PC até terminar.
 
 Controles durante o envio:
 
-- **Parar após atual**: termina o exame em andamento (inclui e volta ao Pedido) e para.
-- **Parar agora**: para na hora. O exame em andamento fica "Interrompido"; clique em Cancelar no Condata, deixe o cursor no Pedido e inicie a fila de novo para continuar.
+- **Parar após o exame atual**: termina o exame em andamento (inclui e volta ao Pedido) e para.
+- **Cancelar digitação**: durante o envio, os botões Iniciar fila e Enviar só este exame viram Cancelar digitação. A digitação para na hora e o exame em andamento fica "Interrompido"; clique em Cancelar no Comdata, deixe o cursor no Pedido e envie de novo.
 
-**Enviar só este exame** (no card de conferência) digita o exame selecionado e para com o cursor no botão Incluir, para você conferir na tela e apertar Enter. Depois clique em Cancelar no Condata para voltar ao Pedido. O exame fica como "Digitado, falta Incluir" e a fila não digita ele de novo.
+**Enviar só este exame** (no card de conferência) digita o exame selecionado e para com o cursor no botão Incluir, para você conferir na tela e apertar Enter. Depois clique em Cancelar no Comdata para voltar ao Pedido. O exame fica como "Digitado, falta Incluir" e a fila não digita ele de novo.
 
 ## Tempos de digitação
 
-Ajustáveis no card da fila, em segundos. O objetivo é ser confiável, não rápido: se o Condata pular campos, aumente o tempo do ponto onde pulou.
+Ajustáveis no card da fila, em segundos. O objetivo é ser confiável, não rápido: se o Comdata pular campos, aumente o tempo do ponto onde pulou.
 
 | Tempo | Padrão | Quando é usado |
 |---|---|---|
-| Após pedido | 2 | Depois do TAB do pedido, enquanto o Condata busca o paciente |
+| Após pedido | 2 | Depois de digitar o pedido, enquanto o Comdata busca o paciente |
 | Após exame | 1,5 | Depois do TAB do exame 34, enquanto abre a aba Hemograma |
 | Entre campos | 0,3 | Antes e depois de cada TAB |
-| Após Incluir | 2 | Depois do Enter no Incluir, enquanto o Condata salva |
+| Após Incluir | 2 | Depois do Enter no Incluir, enquanto o Comdata salva |
 
 Com os padrões, cada exame leva perto de 25 segundos.
 
-Depois de digitados, os resultados ainda passam pela conferência na hora de assinar no Condata.
+Depois de digitados, os resultados ainda passam pela conferência na hora de assinar no Comdata.
 
 ## Sequência digitada por exame
 
 Começa com o cursor no campo Pedido:
 
-1. Pedido (prefixo + final) e TAB
+1. Pedido (prefixo + final, 7 dígitos), sem TAB: o Comdata pula sozinho para o Exame
 2. Exame `34` e TAB
 3. Leucócitos Absolutos (`WBC * 1000`) e TAB
 4. Mielócitos: só TAB
 5. Metamielócitos: só TAB
 6. Bastonetes `0` e TAB
-7. Segmentados (`NEUT%` inteiro) e TAB; Neutr. Totais é preenchido pelo Condata
+7. Segmentados (`NEUT%` inteiro) e TAB; Neutr. Totais é preenchido pelo Comdata
 8. Linfócitos, Monócitos, Eosinófilos, Basófilos (inteiros) com TAB
 9. Plasmócitos: só TAB
 10. Linfócitos Atípicos: só TAB

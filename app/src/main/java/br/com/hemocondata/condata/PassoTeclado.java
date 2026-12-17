@@ -1,7 +1,7 @@
 package br.com.hemocondata.condata;
 
 /**
- * Um passo da digitação no Condata: um texto, uma tecla ou uma pausa.
+ * Um passo da digitação no Comdata: um texto, uma tecla ou uma pausa.
  * A descrição serve para leitura do código e para os testes ("Leucócitos", "Incluir"...).
  */
 public final class PassoTeclado {

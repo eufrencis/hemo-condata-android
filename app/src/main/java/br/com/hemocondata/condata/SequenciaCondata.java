@@ -7,13 +7,14 @@ import br.com.hemocondata.model.Hemograma;
 
 /**
  * Monta a ordem exata de teclas da tela "Digitação de Resultado dos Exames - Inclusão"
- * do Condata para um hemograma. A digitação começa com o cursor no campo Pedido
+ * do Comdata para um hemograma. A digitação começa com o cursor no campo Pedido
  * e termina com o cursor de volta no campo Pedido, pronto para o próximo exame.
  *
  * Fluxo:
- *  Pedido -> TAB -> Exame 34 -> TAB -> Leucócitos Abs -> TAB
+ *  Pedido (7 dígitos; o Comdata pula sozinho para Exame, sem TAB) -> Exame 34 -> TAB
+ *  Leucócitos Abs -> TAB
  *  Mielócitos (TAB) -> Metamielócitos (TAB) -> Bastonetes -> TAB
- *  Segmentados -> TAB (Neutr. Totais é preenchido pelo Condata e pulado)
+ *  Segmentados -> TAB (Neutr. Totais é preenchido pelo Comdata e pulado)
  *  Linfócitos, Monócitos, Eosinófilos, Basófilos (cada um com TAB)
  *  Plasmócitos (TAB) -> Linfócitos Atípicos (TAB)
  *  Hemácias, Hemoglobinas, Hematócritos, RDW (cada um com TAB; VCM/HCM/CHCM não são campos)
@@ -27,6 +28,9 @@ public final class SequenciaCondata {
 
     public static final String CODIGO_EXAME_HEMOGRAMA = "34";
     public static final int TABS_DO_EXAME_ATE_CANCELAR = 6;
+
+    /** O Comdata só pula sozinho para o Exame quando o pedido está completo. */
+    public static final int DIGITOS_DO_PEDIDO = 7;
 
     /** Caracteres que o teclado Bluetooth do app sabe digitar. */
     private static final String CARACTERES_PERMITIDOS = "0123456789.,-";
@@ -43,6 +47,9 @@ public final class SequenciaCondata {
             problemas.add("Falta o final do pedido.");
         } else if (!somenteDigitos(h.getPedidoCompleto(prefixo))) {
             problemas.add("O número do pedido deve ter só números.");
+        } else if (h.getPedidoCompleto(prefixo).length() != DIGITOS_DO_PEDIDO) {
+            problemas.add("O pedido " + h.getPedidoCompleto(prefixo) + " deve ter "
+                    + DIGITOS_DO_PEDIDO + " dígitos.");
         }
         if (h.leucocitosAbs <= 0) {
             problemas.add("Leucócitos sem valor.");
@@ -76,10 +83,13 @@ public final class SequenciaCondata {
         List<PassoTeclado> p = new ArrayList<>();
 
         // Cabeçalho: pedido e exame
-        campo(p, h.getPedidoCompleto(prefixo), "Pedido", tempos);
-        p.add(PassoTeclado.pausa(tempos.aposPedidoMs, "Condata busca o paciente"));
+        // Pedido: sem TAB, o Comdata pula sozinho para o Exame ao completar os 7 dígitos
+        String pedido = h.getPedidoCompleto(prefixo);
+        verificarCaracteres(pedido, "Pedido");
+        p.add(PassoTeclado.texto(pedido, "Pedido"));
+        p.add(PassoTeclado.pausa(tempos.aposPedidoMs, "Comdata busca o paciente"));
         campo(p, CODIGO_EXAME_HEMOGRAMA, "Exame", tempos);
-        p.add(PassoTeclado.pausa(tempos.aposExameMs, "Condata abre a aba Hemograma"));
+        p.add(PassoTeclado.pausa(tempos.aposExameMs, "Comdata abre a aba Hemograma"));
 
         // Leucograma
         campo(p, String.valueOf(h.leucocitosAbs), "Leucócitos Absolutos", tempos);
@@ -110,19 +120,19 @@ public final class SequenciaCondata {
         }
 
         p.add(PassoTeclado.enter("Incluir"));
-        p.add(PassoTeclado.pausa(tempos.aposIncluirMs, "Condata salva o resultado"));
+        p.add(PassoTeclado.pausa(tempos.aposIncluirMs, "Comdata salva o resultado"));
 
         // Volta para o Pedido pelo botão Cancelar
         for (int i = 1; i <= TABS_DO_EXAME_ATE_CANCELAR; i++) {
             soTab(p, "Até Cancelar " + i + "/" + TABS_DO_EXAME_ATE_CANCELAR, tempos);
         }
         p.add(PassoTeclado.enter("Cancelar"));
-        p.add(PassoTeclado.pausa(tempos.aposCancelarMs, "Condata volta ao campo Pedido"));
+        p.add(PassoTeclado.pausa(tempos.aposCancelarMs, "Comdata volta ao campo Pedido"));
 
         return p;
     }
 
-    /** Digita o valor, espera o Condata processar e dá TAB. */
+    /** Digita o valor, espera o Comdata processar e dá TAB. */
     private static void campo(List<PassoTeclado> p, String valor, String nome, TemposCondata t) {
         verificarCaracteres(valor, nome);
         p.add(PassoTeclado.texto(valor, nome));

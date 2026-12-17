@@ -3,7 +3,7 @@ package br.com.hemocondata.model;
 import java.util.UUID;
 
 /**
- * Representa os campos de um hemograma que são lançados no Condata.
+ * Representa os campos de um hemograma que são lançados no Comdata.
  * A ordem de digitação fica em {@link br.com.hemocondata.condata.SequenciaCondata}.
  */
 public class Hemograma {

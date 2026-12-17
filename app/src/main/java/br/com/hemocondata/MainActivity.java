@@ -9,6 +9,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Rect;
 import android.net.Uri;
@@ -35,6 +36,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.mlkit.vision.common.InputImage;
 import com.google.mlkit.vision.text.Text;
@@ -74,8 +76,11 @@ public class MainActivity extends AppCompatActivity implements HidService.Ouvint
     private TextView txtStatusBluetooth, txtAlertaLamina, txtAvisoAjuste, txtSomaDiferencial;
     private TextView txtTituloFila, txtFilaVazia, txtStatusFila;
     private LinearLayout containerFila;
-    private Button btnConectarBluetooth, btnIniciarFila, btnPararAposAtual, btnPararAgora;
-    private Button btnLimparFila, btnDigitarCondata;
+    private Button btnConectarBluetooth, btnPararAposAtual, btnLimparFila;
+    // Durante a digitação estes dois viram "Cancelar digitação"
+    private MaterialButton btnIniciarFila, btnDigitarCondata;
+    private ColorStateList corOriginalIniciar, corOriginalDigitar, corTextoOriginalDigitar;
+    private static final ColorStateList COR_CANCELAR = ColorStateList.valueOf(Color.parseColor("#B71C1C"));
 
     private EditText edtPrefixoPedido, edtFinalPedido;
     private EditText edtTempoPedido, edtTempoExame, edtTempoCampos, edtTempoIncluir;
@@ -224,9 +229,11 @@ public class MainActivity extends AppCompatActivity implements HidService.Ouvint
         btnConectarBluetooth = findViewById(R.id.btnConectarBluetooth);
         btnIniciarFila = findViewById(R.id.btnIniciarFila);
         btnPararAposAtual = findViewById(R.id.btnPararAposAtual);
-        btnPararAgora = findViewById(R.id.btnPararAgora);
         btnLimparFila = findViewById(R.id.btnLimparFila);
         btnDigitarCondata = findViewById(R.id.btnDigitarCondata);
+        corOriginalIniciar = btnIniciarFila.getBackgroundTintList();
+        corOriginalDigitar = btnDigitarCondata.getBackgroundTintList();
+        corTextoOriginalDigitar = btnDigitarCondata.getTextColors();
 
         edtPrefixoPedido = findViewById(R.id.edtPrefixoPedido);
         edtFinalPedido = findViewById(R.id.edtFinalPedido);
@@ -270,7 +277,9 @@ public class MainActivity extends AppCompatActivity implements HidService.Ouvint
         });
 
         btnLimparFila.setOnClickListener(v -> confirmarLimparFila());
-        btnIniciarFila.setOnClickListener(v -> iniciarFila());
+        btnIniciarFila.setOnClickListener(v -> {
+            if (digitando()) cancelarDigitacao(); else iniciarFila();
+        });
         btnPararAposAtual.setOnClickListener(v -> {
             if (servico != null) {
                 servico.pararFilaAposAtual();
@@ -279,12 +288,21 @@ public class MainActivity extends AppCompatActivity implements HidService.Ouvint
                 atualizarControlesFila();
             }
         });
-        btnPararAgora.setOnClickListener(v -> {
-            if (servico != null) {
-                servico.pararFilaAgora();
-            }
+        btnDigitarCondata.setOnClickListener(v -> {
+            if (digitando()) cancelarDigitacao(); else enviarSoEsteExame();
         });
-        btnDigitarCondata.setOnClickListener(v -> enviarSoEsteExame());
+    }
+
+    private boolean digitando() {
+        return servico != null && servico.isFilaRodando();
+    }
+
+    /** Para a digitação na hora (fila ou exame avulso). */
+    private void cancelarDigitacao() {
+        if (servico != null) {
+            servico.pararFilaAgora();
+            txtStatusFila.setText("Cancelando a digitação...");
+        }
     }
 
     /**
@@ -381,7 +399,7 @@ public class MainActivity extends AppCompatActivity implements HidService.Ouvint
         new AlertDialog.Builder(this)
                 .setTitle("Manter conexão com a tela apagada")
                 .setMessage("Para o tablet não desconectar do PC quando a tela apagar, "
-                        + "permita que o HemoCondata rode sem restrições de bateria.")
+                        + "permita que o HemoComdata rode sem restrições de bateria.")
                 .setPositiveButton("Permitir", (d, w) -> abrirConfiguracaoBateria())
                 .setNegativeButton("Agora não", null)
                 .show();
@@ -397,7 +415,7 @@ public class MainActivity extends AppCompatActivity implements HidService.Ouvint
             try {
                 startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
             } catch (Exception ignored) {
-                Toast.makeText(this, "Abra Configurações > Bateria e deixe o HemoCondata sem restrições.",
+                Toast.makeText(this, "Abra Configurações > Bateria e deixe o HemoComdata sem restrições.",
                         Toast.LENGTH_LONG).show();
             }
         }
@@ -545,7 +563,7 @@ public class MainActivity extends AppCompatActivity implements HidService.Ouvint
 
     /**
      * Digita só o exame do formulário e para no botão Incluir,
-     * para o usuário conferir na tela do Condata e apertar Enter.
+     * para o usuário conferir na tela do Comdata e apertar Enter.
      */
     private void enviarSoEsteExame() {
         if (!podeEnviar()) return;
@@ -586,12 +604,12 @@ public class MainActivity extends AppCompatActivity implements HidService.Ouvint
 
     private void confirmarEEnviar(List<Hemograma> exames, int semPedido, boolean incluir) {
         StringBuilder msg = new StringBuilder();
-        msg.append("Clique no campo Pedido do Condata e não mexa no PC até terminar.\n\n");
+        msg.append("Clique no campo Pedido do Comdata e não mexa no PC até terminar.\n\n");
         if (incluir) {
             msg.append(exames.size() == 1 ? "1 exame será enviado." : exames.size() + " exames serão enviados.");
         } else {
             msg.append("O app vai preencher o exame e parar no botão Incluir. "
-                    + "Confira e aperte Enter no Condata.");
+                    + "Confira e aperte Enter no Comdata.");
         }
 
         boolean temInterrompido = false;
@@ -601,7 +619,7 @@ public class MainActivity extends AppCompatActivity implements HidService.Ouvint
             if (h.status == StatusExame.ENVIADO) temEnviado = true;
         }
         if (temInterrompido) {
-            msg.append("\n\nHá exame interrompido: confirme que ele foi cancelado no Condata.");
+            msg.append("\n\nHá exame interrompido: confirme que ele foi cancelado no Comdata.");
         }
         if (temEnviado) {
             msg.append("\n\nEste exame já foi enviado antes e será digitado de novo.");
@@ -611,7 +629,7 @@ public class MainActivity extends AppCompatActivity implements HidService.Ouvint
         }
 
         new AlertDialog.Builder(this)
-                .setTitle("Enviar ao Condata")
+                .setTitle("Enviar ao Comdata")
                 .setMessage(msg.toString())
                 .setPositiveButton("Enviar", (d, w) -> executarEnvio(exames, incluir))
                 .setNegativeButton("Cancelar", null)
@@ -645,7 +663,7 @@ public class MainActivity extends AppCompatActivity implements HidService.Ouvint
 
         if (servico.iniciarFila(itens)) {
             pediuPararAposAtual = false;
-            txtStatusFila.setText("Enviando ao Condata...");
+            txtStatusFila.setText("Enviando ao Comdata...");
             atualizarControlesFila();
         }
     }
@@ -674,14 +692,24 @@ public class MainActivity extends AppCompatActivity implements HidService.Ouvint
         for (Hemograma h : repositorio.getExames()) {
             if (h.status.aguardandoEnvio()) prontos++;
         }
-        btnIniciarFila.setText(prontos > 0 && !rodando
-                ? "Iniciar fila (" + prontos + (prontos == 1 ? " pronto)" : " prontos)")
-                : "Iniciar fila");
+        if (rodando) {
+            // Os dois botões principais viram "Cancelar digitação" em vermelho
+            btnIniciarFila.setText("Cancelar digitação");
+            btnIniciarFila.setBackgroundTintList(COR_CANCELAR);
+            btnDigitarCondata.setText("Cancelar digitação");
+            btnDigitarCondata.setBackgroundTintList(COR_CANCELAR);
+            btnDigitarCondata.setTextColor(Color.WHITE);
+        } else {
+            btnIniciarFila.setText(prontos > 0
+                    ? "Iniciar fila (" + prontos + (prontos == 1 ? " pronto)" : " prontos)")
+                    : "Iniciar fila");
+            btnIniciarFila.setBackgroundTintList(corOriginalIniciar);
+            btnDigitarCondata.setText("Enviar só este exame");
+            btnDigitarCondata.setBackgroundTintList(corOriginalDigitar);
+            btnDigitarCondata.setTextColor(corTextoOriginalDigitar);
+        }
 
-        btnIniciarFila.setEnabled(!rodando);
-        btnDigitarCondata.setEnabled(!rodando);
         btnLimparFila.setEnabled(!rodando);
-        btnPararAgora.setEnabled(rodando);
         btnPararAposAtual.setEnabled(rodando && !pediuPararAposAtual);
     }
 

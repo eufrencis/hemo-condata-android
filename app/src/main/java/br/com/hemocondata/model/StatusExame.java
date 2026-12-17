@@ -1,7 +1,7 @@
 package br.com.hemocondata.model;
 
 /**
- * Situação de um exame dentro da fila de envio ao Condata.
+ * Situação de um exame dentro da fila de envio ao Comdata.
  */
 public enum StatusExame {
 
@@ -11,16 +11,16 @@ public enum StatusExame {
     /** Pedido preenchido; o exame entra na próxima execução da fila. */
     PRONTO("Pronto"),
 
-    /** O app está digitando este exame no Condata agora. */
+    /** O app está digitando este exame no Comdata agora. */
     ENVIANDO("Enviando..."),
 
-    /** Digitado e incluído no Condata. */
+    /** Digitado e incluído no Comdata. */
     ENVIADO("Enviado"),
 
-    /** "Enviar só este exame": tudo digitado, falta o usuário apertar Incluir no Condata. */
+    /** "Enviar só este exame": tudo digitado, falta o usuário apertar Incluir no Comdata. */
     FALTA_INCLUIR("Digitado, falta Incluir"),
 
-    /** O envio foi parado no meio; é preciso cancelar no Condata e enviar de novo. */
+    /** O envio foi parado no meio; é preciso cancelar no Comdata e enviar de novo. */
     INTERROMPIDO("Interrompido");
 
     private final String rotulo;

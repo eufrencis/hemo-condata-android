@@ -7,7 +7,7 @@ import java.util.regex.Pattern;
 import br.com.hemocondata.model.Hemograma;
 
 /**
- * Extrai os parâmetros do laudo impresso do Sysmex XN-550 e aplica as regras do Condata:
+ * Extrai os parâmetros do laudo impresso do Sysmex XN-550 e aplica as regras do Comdata:
  * - WBC e PLT multiplicados por 1000 (inteiros)
  * - Diferencial arredondado para inteiros fechando exatamente em 100% (Método do Maior Resto)
  * - Eritrograma mantido com ponto decimal

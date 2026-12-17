@@ -22,14 +22,14 @@
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:layout_marginEnd="10dp"
-                android:contentDescription="Logo HemoCondata"
+                android:contentDescription="Logo HemoComdata"
                 android:src="@drawable/ic_logo" />
 
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="HemoCondata"
+                android:text="HemoComdata"
                 android:textSize="24sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -37,7 +37,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Leitor Sysmex XN-550 e teclado Bluetooth para o Condata"
+            android:text="Leitor Sysmex XN-550 e teclado Bluetooth para o Comdata"
             android:textSize="13sp"
             android:textColor="#666666"
             android:paddingBottom="12dp" />
@@ -195,7 +195,7 @@
                     android:id="@+id/txtStatusFila"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Antes de iniciar, clique no campo Pedido do Condata."
+                    android:text="Antes de iniciar, clique no campo Pedido do Comdata."
                     android:textSize="13sp"
                     android:textColor="#555555"
                     android:paddingTop="6dp"
@@ -209,32 +209,14 @@
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
-                <LinearLayout
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPararAposAtual"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layout_marginTop="4dp">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnPararAposAtual"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_marginEnd="6dp"
-                        android:text="Parar após atual"
-                        android:enabled="false" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnPararAgora"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Parar agora"
-                        android:textColor="#B71C1C"
-                        android:enabled="false" />
-                </LinearLayout>
+                    android:layout_marginTop="4dp"
+                    android:text="Parar após o exame atual"
+                    android:enabled="false" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -248,7 +230,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Se o Condata pular campos, aumente o tempo do ponto onde pulou."
+                    android:text="Se o Comdata pular campos, aumente o tempo do ponto onde pulou."
                     android:textSize="12sp"
                     android:textColor="#666666"
                     android:paddingBottom="8dp" />
@@ -676,7 +658,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="As alterações feitas aqui ficam salvas no exame selecionado. Enviar só este exame digita tudo e para no botão Incluir, para você conferir e apertar Enter no Condata."
+                    android:text="As alterações feitas aqui ficam salvas no exame selecionado. Enviar só este exame digita tudo e para no botão Incluir, para você conferir e apertar Enter no Comdata."
                     android:textSize="12sp"
                     android:textColor="#666666"
                     android:paddingTop="8dp" />

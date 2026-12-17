@@ -11,12 +11,12 @@ import br.com.hemocondata.model.Hemograma;
 import br.com.hemocondata.model.StatusExame;
 
 /**
- * Digita no Condata, em sequência, todos os exames recebidos, numa thread própria.
+ * Digita no Comdata, em sequência, todos os exames recebidos, numa thread própria.
  *
  * Paradas:
  *  - pararAposAtual(): termina o exame em andamento (até voltar ao Pedido) e para.
  *  - pararAgora(): para na hora; o exame em andamento fica INTERROMPIDO e o usuário
- *    precisa cancelar no Condata o que ficou preenchido pela metade.
+ *    precisa cancelar no Comdata o que ficou preenchido pela metade.
  *
  * Os status dos exames e os avisos são entregues pelo callbackExecutor
  * (no app, a thread principal), para a tela poder atualizar com segurança.
@@ -116,18 +116,18 @@ public class FilaEnvioCondata {
                 enviados++;
             } catch (InterruptedException e) {
                 atualizarStatus(item.exame, StatusExame.INTERROMPIDO);
-                finalizar(false, "Fila parada no meio de um exame. Clique em Cancelar no Condata "
+                finalizar(false, "Fila parada no meio de um exame. Clique em Cancelar no Comdata "
                         + "e deixe o cursor no Pedido antes de continuar.");
                 return;
             } catch (Exception e) {
                 atualizarStatus(item.exame, StatusExame.INTERROMPIDO);
                 finalizar(false, "Erro ao digitar: " + e.getMessage()
-                        + " Confira a tela do Condata antes de continuar.");
+                        + " Confira a tela do Comdata antes de continuar.");
                 return;
             }
         }
         if (itens.size() == 1 && itens.get(0).statusAoTerminar == StatusExame.FALTA_INCLUIR) {
-            finalizar(true, "Exame digitado. Confira no Condata e aperte Incluir. "
+            finalizar(true, "Exame digitado. Confira no Comdata e aperte Incluir. "
                     + "Depois clique em Cancelar para voltar ao Pedido.");
         } else {
             finalizar(true, "Fila concluída: " + enviados + " exame(s) enviado(s).");

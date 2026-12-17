@@ -180,9 +180,9 @@ public class BluetoothKeyboardManager implements TecladoHid {
         if (dev == null) return;
 
         BluetoothHidDeviceAppSdpSettings sdp = new BluetoothHidDeviceAppSdpSettings(
-                "HemoCondata Keyboard",
+                "HemoComdata Keyboard",
                 "Teclado auxiliar para lançamento de hemograma",
-                "HemoCondata",
+                "HemoComdata",
                 BluetoothHidDevice.SUBCLASS1_KEYBOARD,
                 KEYBOARD_REPORT_DESCRIPTOR
         );

@@ -51,13 +51,13 @@ public class SequenciaCondataTest {
         List<PassoTeclado> passos = SequenciaCondata.montar(exame8276(), "433", TemposCondata.semPausas());
 
         List<String> esperado = List.of(
-                "4338276", "TAB",          // Pedido
+                "4338276",                 // Pedido (o Comdata pula sozinho para o Exame)
                 "34", "TAB",               // Exame
                 "8350", "TAB",             // Leucócitos Absolutos
                 "TAB",                     // Mielócitos
                 "TAB",                     // Metamielócitos
                 "0", "TAB",                // Bastonetes
-                "57", "TAB",               // Segmentados (Neutr. Totais pulado pelo Condata)
+                "57", "TAB",               // Segmentados (Neutr. Totais pulado pelo Comdata)
                 "33", "TAB",               // Linfócitos
                 "9", "TAB",                // Monócitos
                 "1", "TAB",                // Eosinófilos
@@ -109,13 +109,15 @@ public class SequenciaCondataTest {
         TemposCondata tempos = new TemposCondata(2000, 1500, 300, 2000, 1000);
         List<PassoTeclado> passos = SequenciaCondata.montar(exame8276(), "433", tempos);
 
-        // Pedido: texto, pausa 300, TAB, pausa 300, pausa 2000 (busca do paciente)
+        // Pedido: texto e pausa de 2000 (busca do paciente), sem TAB
         assertEquals(PassoTeclado.Tipo.TEXTO, passos.get(0).tipo);
-        assertEquals(300, passos.get(1).pausaMs);
-        assertEquals(PassoTeclado.Tipo.TAB, passos.get(2).tipo);
+        assertEquals(2000, passos.get(1).pausaMs);
+        assertEquals("34", passos.get(2).texto);
+        // Exame: pausa 300, TAB, pausa 300, pausa 1500 (abre a aba Hemograma)
         assertEquals(300, passos.get(3).pausaMs);
-        assertEquals(2000, passos.get(4).pausaMs);
-        assertEquals("34", passos.get(5).texto);
+        assertEquals(PassoTeclado.Tipo.TAB, passos.get(4).tipo);
+        assertEquals(300, passos.get(5).pausaMs);
+        assertEquals(1500, passos.get(6).pausaMs);
 
         // Nenhum TAB pode vir colado em outro TAB ou num texto
         for (int i = 1; i < passos.size(); i++) {
@@ -143,6 +145,13 @@ public class SequenciaCondataTest {
         assertEquals(StatusExame.PEDIDO_A_DIGITAR, h.status);
         assertTrue(problemas.contains("Falta o final do pedido."));
         assertTrue(problemas.contains("Diferencial soma 93%, precisa ser 100%."));
+    }
+
+    @Test
+    public void deveExigirPedidoCom7Digitos() {
+        Hemograma h = exame8276();
+        h.finalPedido = "827"; // 433 + 827 = 6 dígitos
+        assertTrue(SequenciaCondata.validar(h, "433").contains("O pedido 433827 deve ter 7 dígitos."));
     }
 
     @Test

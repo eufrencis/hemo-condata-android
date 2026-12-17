@@ -1,7 +1,7 @@
 package br.com.hemocondata.condata;
 
 /**
- * Pausas usadas durante a digitação, para dar tempo do Condata reagir.
+ * Pausas usadas durante a digitação, para dar tempo do Comdata reagir.
  * Os quatro primeiros tempos podem ser ajustados na tela do app;
  * o objetivo é ser confiável, não rápido.
  */
@@ -14,16 +14,16 @@ public final class TemposCondata {
     public static final long PADRAO_APOS_INCLUIR_MS = 2000;
     public static final long PADRAO_APOS_CANCELAR_MS = 1000;
 
-    /** Depois do TAB do pedido (o Condata busca o paciente). */
+    /** Depois de digitar o pedido (o Comdata busca o paciente e vai sozinho para o Exame). */
     public final long aposPedidoMs;
 
-    /** Depois do TAB do exame 34 (o Condata abre a aba Hemograma). */
+    /** Depois do TAB do exame 34 (o Comdata abre a aba Hemograma). */
     public final long aposExameMs;
 
-    /** Antes e depois de cada TAB, para o Condata processar o campo. */
+    /** Antes e depois de cada TAB, para o Comdata processar o campo. */
     public final long entreCamposMs;
 
-    /** Depois do ENTER no Incluir (o Condata salva o resultado). */
+    /** Depois do ENTER no Incluir (o Comdata salva o resultado). */
     public final long aposIncluirMs;
 
     /** Depois do ENTER no Cancelar (volta para o campo Pedido). */
