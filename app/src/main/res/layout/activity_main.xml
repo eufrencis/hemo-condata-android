@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="HemoCondata — Sysmex XN-550"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:paddingBottom="8dp" />
+
+        <!-- Status Bluetooth -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#EFEFEF"
+            android:padding="12dp"
+            android:layout_marginBottom="12dp">
+
+            <TextView
+                android:id="@+id/txtStatusBluetooth"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Bluetooth: inicializando..."
+                android:textStyle="bold"
+                android:textColor="#333333"
+                android:paddingBottom="8dp" />
+
+            <Button
+                android:id="@+id/btnConectarBluetooth"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Conectar ao PC (Bluetooth)" />
+        </LinearLayout>
+
+        <!-- Botões de Leitura -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="12dp">
+
+            <Button
+                android:id="@+id/btnCamera"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="6dp"
+                android:text="Câmera" />
+
+            <Button
+                android:id="@+id/btnGaleria"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="6dp"
+                android:text="Galeria" />
+
+            <Button
+                android:id="@+id/btnExemplo"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Ex. 8276" />
+        </LinearLayout>
+
+        <!-- Pedido opcional (Prefixo + Final) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="12dp">
+
+            <EditText
+                android:id="@+id/edtPrefixoPedido"
+                android:layout_width="80dp"
+                android:layout_height="wrap_content"
+                android:hint="433"
+                android:text="433"
+                android:inputType="number" />
+
+            <EditText
+                android:id="@+id/edtFinalPedido"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"
+                android:hint="Final pedido (ex: 8276)"
+                android:inputType="number" />
+
+            <Button
+                android:id="@+id/btnDigitarPedido"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Digitar ID" />
+        </LinearLayout>
+
+        <!-- Alerta de Lâmina -->
+        <TextView
+            android:id="@+id/txtAlertaLamina"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#FFF3CD"
+            android:textColor="#856404"
+            android:padding="10dp"
+            android:textStyle="bold"
+            android:text="ATENÇÃO: Laudo marcado como Positivo / IG > 0. Avaliar lâmina!"
+            android:visibility="gone"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:id="@+id/txtAvisoAjuste"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="#555555"
+            android:textSize="13sp"
+            android:paddingBottom="8dp" />
+
+        <!-- LEUCOGRAMA -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="LEUCOGRAMA (Inteiros — soma = 100%)"
+            android:textStyle="bold"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <EditText android:id="@+id/edtLeucocitos" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:hint="Leucócitos Abs (8350)" android:inputType="number" />
+            <EditText android:id="@+id/edtBastonetes" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:hint="Bastonetes (0)" android:text="0" android:inputType="number" />
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <EditText android:id="@+id/edtSegmentados" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:hint="Segmentados %" android:inputType="number" />
+            <EditText android:id="@+id/edtLinfocitos" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:hint="Linfócitos %" android:inputType="number" />
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <EditText android:id="@+id/edtMonocitos" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:hint="Monócitos %" android:inputType="number" />
+            <EditText android:id="@+id/edtEosinofilos" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:hint="Eosinófilos %" android:inputType="number" />
+            <EditText android:id="@+id/edtBasofilos" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:hint="Basófilos %" android:inputType="number" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/txtSomaDiferencial"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Soma Diferencial: 0%"
+            android:textStyle="bold"
+            android:paddingTop="4dp"
+            android:paddingBottom="12dp" />
+
+        <!-- ERITOGRAMA E PLAQUETAS -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="ERITOGRAMA (com ponto) e PLAQUETAS"
+            android:textStyle="bold"
+            android:paddingBottom="4dp" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <EditText android:id="@+id/edtHemacias" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:hint="Hemácias (4.86)" android:inputType="numberDecimal" />
+            <EditText android:id="@+id/edtHemoglobina" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:hint="Hemoglobina (14.8)" android:inputType="numberDecimal" />
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <EditText android:id="@+id/edtHematocrito" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:hint="Hematócrito (41.9)" android:inputType="numberDecimal" />
+            <EditText android:id="@+id/edtRdw" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:hint="RDW (12.5)" android:inputType="numberDecimal" />
+        </LinearLayout>
+
+        <EditText
+            android:id="@+id/edtPlaquetas"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Plaquetas (337000)"
+            android:inputType="number"
+            android:layout_marginBottom="16dp" />
+
+        <!-- Botão Principal -->
+        <Button
+            android:id="@+id/btnDigitarCondata"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:text="DIGITAR HEMOGRAMA NO CONDATA"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Dica: clique em Leucócitos Absolutos no Condata antes de apertar o botão. O app pula Plasmócitos, Linf. Atípicos e Eritoblastos sem apagar o 0."
+            android:textSize="12sp"
+            android:textColor="#666666"
+            android:paddingTop="8dp" />
+    </LinearLayout>
+</ScrollView>
