@@ -1,207 +1,529 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="16dp">
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="16dp">
 
+        <!-- Cabeçalho -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="HemoCondata — Sysmex XN-550"
-            android:textSize="22sp"
-            android:textStyle="bold"
-            android:paddingBottom="8dp" />
-
-        <!-- Status Bluetooth -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:background="#EFEFEF"
-            android:padding="12dp"
-            android:layout_marginBottom="12dp">
-
-            <TextView
-                android:id="@+id/txtStatusBluetooth"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Bluetooth: inicializando..."
-                android:textStyle="bold"
-                android:textColor="#333333"
-                android:paddingBottom="8dp" />
-
-            <Button
-                android:id="@+id/btnConectarBluetooth"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Conectar ao PC (Bluetooth)" />
-        </LinearLayout>
-
-        <!-- Botões de Leitura -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="12dp">
-
-            <Button
-                android:id="@+id/btnCamera"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginEnd="6dp"
-                android:text="Câmera" />
-
-            <Button
-                android:id="@+id/btnGaleria"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginEnd="6dp"
-                android:text="Galeria" />
-
-            <Button
-                android:id="@+id/btnExemplo"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Ex. 8276" />
-        </LinearLayout>
-
-        <!-- Pedido opcional (Prefixo + Final) -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:layout_marginBottom="12dp">
-
-            <EditText
-                android:id="@+id/edtPrefixoPedido"
-                android:layout_width="80dp"
-                android:layout_height="wrap_content"
-                android:hint="433"
-                android:text="433"
-                android:inputType="number" />
-
-            <EditText
-                android:id="@+id/edtFinalPedido"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginStart="8dp"
-                android:layout_marginEnd="8dp"
-                android:hint="Final pedido (ex: 8276)"
-                android:inputType="number" />
-
-            <Button
-                android:id="@+id/btnDigitarPedido"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Digitar ID" />
-        </LinearLayout>
-
-        <!-- Alerta de Lâmina -->
-        <TextView
-            android:id="@+id/txtAlertaLamina"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="#FFF3CD"
-            android:textColor="#856404"
-            android:padding="10dp"
-            android:textStyle="bold"
-            android:text="ATENÇÃO: Laudo marcado como Positivo / IG > 0. Avaliar lâmina!"
-            android:visibility="gone"
-            android:layout_marginBottom="8dp" />
-
-        <TextView
-            android:id="@+id/txtAvisoAjuste"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textColor="#555555"
-            android:textSize="13sp"
-            android:paddingBottom="8dp" />
-
-        <!-- LEUCOGRAMA -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="LEUCOGRAMA (Inteiros — soma = 100%)"
-            android:textStyle="bold"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp" />
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-            <EditText android:id="@+id/edtLeucocitos" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:hint="Leucócitos Abs (8350)" android:inputType="number" />
-            <EditText android:id="@+id/edtBastonetes" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:hint="Bastonetes (0)" android:text="0" android:inputType="number" />
-        </LinearLayout>
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-            <EditText android:id="@+id/edtSegmentados" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:hint="Segmentados %" android:inputType="number" />
-            <EditText android:id="@+id/edtLinfocitos" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:hint="Linfócitos %" android:inputType="number" />
-        </LinearLayout>
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-            <EditText android:id="@+id/edtMonocitos" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:hint="Monócitos %" android:inputType="number" />
-            <EditText android:id="@+id/edtEosinofilos" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:hint="Eosinófilos %" android:inputType="number" />
-            <EditText android:id="@+id/edtBasofilos" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:hint="Basófilos %" android:inputType="number" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/txtSomaDiferencial"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Soma Diferencial: 0%"
-            android:textStyle="bold"
-            android:paddingTop="4dp"
-            android:paddingBottom="12dp" />
-
-        <!-- ERITOGRAMA E PLAQUETAS -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="ERITOGRAMA (com ponto) e PLAQUETAS"
-            android:textStyle="bold"
-            android:paddingBottom="4dp" />
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-            <EditText android:id="@+id/edtHemacias" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:hint="Hemácias (4.86)" android:inputType="numberDecimal" />
-            <EditText android:id="@+id/edtHemoglobina" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:hint="Hemoglobina (14.8)" android:inputType="numberDecimal" />
-        </LinearLayout>
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-            <EditText android:id="@+id/edtHematocrito" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:hint="Hematócrito (41.9)" android:inputType="numberDecimal" />
-            <EditText android:id="@+id/edtRdw" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:hint="RDW (12.5)" android:inputType="numberDecimal" />
-        </LinearLayout>
-
-        <EditText
-            android:id="@+id/edtPlaquetas"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Plaquetas (337000)"
-            android:inputType="number"
-            android:layout_marginBottom="16dp" />
-
-        <!-- Botão Principal -->
-        <Button
-            android:id="@+id/btnDigitarCondata"
-            android:layout_width="match_parent"
-            android:layout_height="60dp"
-            android:text="DIGITAR HEMOGRAMA NO CONDATA"
-            android:textSize="16sp"
+            android:text="HemoCondata"
+            android:textSize="24sp"
             android:textStyle="bold" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Dica: clique em Leucócitos Absolutos no Condata antes de apertar o botão. O app pula Plasmócitos, Linf. Atípicos e Eritoblastos sem apagar o 0."
-            android:textSize="12sp"
+            android:text="Leitor Sysmex XN-550 → Teclado Bluetooth para Condata"
+            android:textSize="13sp"
             android:textColor="#666666"
-            android:paddingTop="8dp" />
+            android:paddingBottom="12dp" />
+
+        <!-- CARD 1: BLUETOOTH -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardCornerRadius="12dp"
+            app:strokeWidth="1dp"
+            app:strokeColor="#D0D7DE">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:id="@+id/txtStatusBluetooth"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Bluetooth: inicializando..."
+                    android:textStyle="bold"
+                    android:textSize="14sp"
+                    android:paddingBottom="10dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnConectarBluetooth"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Conectar ao PC (Bluetooth)" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- CARD 2: CAPTURA DO LAUDO -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardCornerRadius="12dp"
+            app:strokeWidth="1dp"
+            app:strokeColor="#D0D7DE">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Capturar Laudo do Sysmex XN-550"
+                    android:textStyle="bold"
+                    android:textSize="15sp"
+                    android:paddingBottom="10dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnCamera"
+                        android:layout_width="0dp"
+                        android:layout_height="52dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="8dp"
+                        android:text="Fotografar" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnGaleria"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="0dp"
+                        android:layout_height="52dp"
+                        android:layout_weight="1"
+                        android:text="Abrir Galeria" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- CARD 3: FILA DE EXAMES -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardCornerRadius="12dp"
+            app:strokeWidth="1dp"
+            app:strokeColor="#D0D7DE">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingBottom="8dp">
+
+                    <TextView
+                        android:id="@+id/txtTituloFila"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Fila de Exames (0)"
+                        android:textStyle="bold"
+                        android:textSize="15sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnLimparFila"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Limpar Fila"
+                        android:textColor="#B71C1C" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/txtFilaVazia"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Nenhum exame na fila. Fotografe ou selecione um laudo acima."
+                    android:textSize="13sp"
+                    android:textColor="#666666" />
+
+                <LinearLayout
+                    android:id="@+id/containerFila"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- CARD 4: CONFERÊNCIA E ENVIO -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            app:cardCornerRadius="12dp"
+            app:strokeWidth="1dp"
+            app:strokeColor="#D0D7DE">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingBottom="8dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Conferência do Exame"
+                        android:textStyle="bold"
+                        android:textSize="16sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnLimparCampos"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Limpar Campos" />
+                </LinearLayout>
+
+                <!-- Pedido (Prefixo + Final) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="10dp">
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+                        android:layout_width="90dp"
+                        android:layout_height="wrap_content"
+                        android:hint="Prefixo">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/edtPrefixoPedido"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="433"
+                            android:inputType="number" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="8dp"
+                        android:layout_marginEnd="8dp"
+                        android:hint="Final do pedido">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/edtFinalPedido"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="number" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnDigitarPedido"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Digitar ID" />
+                </LinearLayout>
+
+                <!-- Alerta de Lâmina -->
+                <TextView
+                    android:id="@+id/txtAlertaLamina"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="#FFF3CD"
+                    android:textColor="#856404"
+                    android:padding="10dp"
+                    android:textStyle="bold"
+                    android:text="ATENÇÃO: Laudo marcado como Positivo / IG > 0. Avaliar lâmina!"
+                    android:visibility="gone"
+                    android:layout_marginBottom="8dp" />
+
+                <TextView
+                    android:id="@+id/txtAvisoAjuste"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="#555555"
+                    android:textSize="12sp"
+                    android:paddingBottom="10dp" />
+
+                <!-- SEÇÃO LEUCOGRAMA -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="LEUCOGRAMA (inteiros — diferencial = 100%)"
+                    android:textStyle="bold"
+                    android:textSize="13sp"
+                    android:textColor="#1565C0"
+                    android:paddingBottom="8dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="8dp">
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp"
+                        android:hint="Leucócitos Abs">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/edtLeucocitos"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="number" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:hint="Bastonetes (%)">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/edtBastonetes"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="0"
+                            android:inputType="number" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="8dp">
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp"
+                        android:hint="Segmentados (%)">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/edtSegmentados"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="number" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:hint="Linfócitos (%)">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/edtLinfocitos"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="number" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="8dp">
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp"
+                        android:hint="Monócitos (%)">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/edtMonocitos"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="number" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp"
+                        android:hint="Eosinófilos (%)">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/edtEosinofilos"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="number" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:hint="Basófilos (%)">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/edtBasofilos"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="number" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/txtSomaDiferencial"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Soma Diferencial: 0%"
+                    android:textStyle="bold"
+                    android:textSize="14sp"
+                    android:paddingTop="2dp"
+                    android:paddingBottom="14dp" />
+
+                <!-- SEÇÃO ERITOGRAMA E PLAQUETAS -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="ERITOGRAMA (com ponto) e PLAQUETAS"
+                    android:textStyle="bold"
+                    android:textSize="13sp"
+                    android:textColor="#C62828"
+                    android:paddingBottom="8dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="8dp">
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp"
+                        android:hint="Hemácias (10¹²/L)">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/edtHemacias"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="numberDecimal" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:hint="Hemoglobina (g/dL)">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/edtHemoglobina"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="numberDecimal" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="8dp">
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp"
+                        android:hint="Hematócrito (%)">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/edtHematocrito"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="numberDecimal" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:hint="RDW (%)">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/edtRdw"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="numberDecimal" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    android:hint="Plaquetas (/mm³)">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/edtPlaquetas"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="number" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Botão Principal -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnDigitarCondata"
+                    android:layout_width="match_parent"
+                    android:layout_height="60dp"
+                    android:text="DIGITAR HEMOGRAMA NO CONDATA"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Clique em Leucócitos Absolutos no Condata (ou na célula A1 do Excel para testar) e toque no botão acima. Plasmócitos, Linf. Atípicos e Eritoblastos são pulados sem alterar o 0."
+                    android:textSize="12sp"
+                    android:textColor="#666666"
+                    android:paddingTop="8dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
 </ScrollView>

@@ -11,9 +11,11 @@ import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -24,6 +26,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 
+import com.google.android.material.card.MaterialCardView;
 import com.google.mlkit.vision.common.InputImage;
 import com.google.mlkit.vision.text.Text;
 import com.google.mlkit.vision.text.TextRecognition;
@@ -45,6 +48,9 @@ public class MainActivity extends AppCompatActivity {
     private static final long ATRASO_ENTRE_CAMPOS_MS = 120L;
 
     private TextView txtStatusBluetooth, txtAlertaLamina, txtAvisoAjuste, txtSomaDiferencial;
+    private TextView txtTituloFila, txtFilaVazia;
+    private LinearLayout containerFila;
+
     private EditText edtPrefixoPedido, edtFinalPedido;
     private EditText edtLeucocitos, edtBastonetes, edtSegmentados, edtLinfocitos,
             edtMonocitos, edtEosinofilos, edtBasofilos;
@@ -55,10 +61,13 @@ public class MainActivity extends AppCompatActivity {
     private TextRecognizer textRecognizer;
     private Uri fotoAtualUri;
 
+    private final List<Hemograma> filaExames = new ArrayList<>();
+    private Hemograma exameSelecionado = null;
+
     private final ActivityResultLauncher<String[]> permissaoLauncher =
-            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
-                bluetoothManager.inicializar();
-            });
+            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result ->
+                    bluetoothManager.inicializar()
+            );
 
     private final ActivityResultLauncher<Uri> cameraLauncher =
             registerForActivityResult(new ActivityResultContracts.TakePicture(), sucesso -> {
@@ -92,6 +101,10 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onEnvioConcluido(boolean sucesso, String mensagem) {
                 btnDigitarCondata.setEnabled(true);
+                if (sucesso && exameSelecionado != null) {
+                    exameSelecionado.enviado = true;
+                    atualizarListaFila();
+                }
                 Toast.makeText(MainActivity.this, mensagem, Toast.LENGTH_LONG).show();
             }
         });
@@ -99,6 +112,7 @@ public class MainActivity extends AppCompatActivity {
         solicitarPermissoes();
         configurarBotoes();
         configurarObservadoresDiferencial();
+        atualizarListaFila();
     }
 
     private void inicializarViews() {
@@ -106,6 +120,10 @@ public class MainActivity extends AppCompatActivity {
         txtAlertaLamina = findViewById(R.id.txtAlertaLamina);
         txtAvisoAjuste = findViewById(R.id.txtAvisoAjuste);
         txtSomaDiferencial = findViewById(R.id.txtSomaDiferencial);
+
+        txtTituloFila = findViewById(R.id.txtTituloFila);
+        txtFilaVazia = findViewById(R.id.txtFilaVazia);
+        containerFila = findViewById(R.id.containerFila);
 
         edtPrefixoPedido = findViewById(R.id.edtPrefixoPedido);
         edtFinalPedido = findViewById(R.id.edtFinalPedido);
@@ -129,15 +147,30 @@ public class MainActivity extends AppCompatActivity {
 
     private void configurarBotoes() {
         findViewById(R.id.btnConectarBluetooth).setOnClickListener(v -> abrirSeletorDispositivoBluetooth());
-
         findViewById(R.id.btnCamera).setOnClickListener(v -> abrirCamera());
-
         findViewById(R.id.btnGaleria).setOnClickListener(v -> galeriaLauncher.launch("image/*"));
 
-        findViewById(R.id.btnExemplo).setOnClickListener(v -> {
-            preencherFormulario(Hemograma.exemplo8276());
-            edtFinalPedido.setText("8276");
-            Toast.makeText(this, "Exemplo 8276 carregado!", Toast.LENGTH_SHORT).show();
+        findViewById(R.id.btnLimparCampos).setOnClickListener(v -> {
+            limparFormulario();
+            Toast.makeText(this, "Campos limpos.", Toast.LENGTH_SHORT).show();
+        });
+
+        findViewById(R.id.btnLimparFila).setOnClickListener(v -> {
+            if (filaExames.isEmpty()) {
+                Toast.makeText(this, "A fila já está vazia.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            new AlertDialog.Builder(this)
+                    .setTitle("Limpar Fila de Exames")
+                    .setMessage("Deseja excluir todos os " + filaExames.size() + " exames da fila?")
+                    .setPositiveButton("Excluir Tudo", (dialog, which) -> {
+                        filaExames.clear();
+                        limparFormulario();
+                        atualizarListaFila();
+                        Toast.makeText(this, "Fila limpa.", Toast.LENGTH_SHORT).show();
+                    })
+                    .setNegativeButton("Cancelar", null)
+                    .show();
         });
 
         findViewById(R.id.btnDigitarPedido).setOnClickListener(v -> {
@@ -146,6 +179,10 @@ public class MainActivity extends AppCompatActivity {
             if (pedidoCompleto.isEmpty()) {
                 Toast.makeText(this, "Informe o número do pedido.", Toast.LENGTH_SHORT).show();
                 return;
+            }
+            if (exameSelecionado != null) {
+                exameSelecionado.finalPedido = edtFinalPedido.getText().toString().trim();
+                atualizarListaFila();
             }
             bluetoothManager.enviarTextoComEnter(pedidoCompleto);
         });
@@ -195,8 +232,11 @@ public class MainActivity extends AppCompatActivity {
                         String textoOrdenado = reconstruirLinhasHorizontais(visionText);
                         try {
                             Hemograma h = SysmexParser.parse(textoOrdenado);
+                            filaExames.add(0, h);
+                            exameSelecionado = h;
                             preencherFormulario(h);
-                            Toast.makeText(this, "Laudo lido com sucesso! Confira os valores.", Toast.LENGTH_SHORT).show();
+                            atualizarListaFila();
+                            Toast.makeText(this, "Laudo adicionado à fila! Confira os valores.", Toast.LENGTH_SHORT).show();
                         } catch (Exception ex) {
                             new AlertDialog.Builder(this)
                                     .setTitle("Falha na leitura do laudo")
@@ -213,10 +253,6 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    /**
-     * Agrupa as linhas detectadas pelo ML Kit por coordenada Y (altura na folha)
-     * e ordena da esquerda para a direita, garantindo que colunas fiquem na mesma linha.
-     */
     private String reconstruirLinhasHorizontais(Text visionText) {
         List<Text.Line> todasLinhas = new ArrayList<>();
         for (Text.TextBlock block : visionText.getTextBlocks()) {
@@ -263,6 +299,55 @@ public class MainActivity extends AppCompatActivity {
         return sb.toString();
     }
 
+    private void atualizarListaFila() {
+        txtTituloFila.setText("Fila de Exames (" + filaExames.size() + ")");
+        txtFilaVazia.setVisibility(filaExames.isEmpty() ? View.VISIBLE : View.GONE);
+        containerFila.removeAllViews();
+
+        String prefixo = edtPrefixoPedido.getText().toString().trim();
+        LayoutInflater inflater = LayoutInflater.from(this);
+
+        for (Hemograma item : filaExames) {
+            View row = inflater.inflate(R.layout.item_exame_fila, containerFila, false);
+            MaterialCardView card = row.findViewById(R.id.cardItemFila);
+            TextView txtTitulo = row.findViewById(R.id.txtTituloItem);
+            TextView txtResumo = row.findViewById(R.id.txtResumoItem);
+            TextView txtStatus = row.findViewById(R.id.txtStatusItem);
+            Button btnExcluir = row.findViewById(R.id.btnExcluirItem);
+
+            txtTitulo.setText(item.getTituloExibicao(prefixo));
+            txtResumo.setText("Leuco: " + item.leucocitosAbs + " | HGB: " + item.hemoglobina + " | PLT: " + item.plaquetas);
+
+            if (item.enviado) {
+                txtStatus.setText("Enviado ✓");
+                txtStatus.setTextColor(Color.parseColor("#1B5E20"));
+            } else {
+                txtStatus.setText("Pendente");
+                txtStatus.setTextColor(Color.parseColor("#E65100"));
+            }
+
+            boolean selecionado = (exameSelecionado != null && exameSelecionado.id.equals(item.id));
+            card.setStrokeColor(selecionado ? Color.parseColor("#1565C0") : Color.parseColor("#D0D7DE"));
+            card.setStrokeWidth(selecionado ? 4 : 2);
+
+            card.setOnClickListener(v -> {
+                exameSelecionado = item;
+                preencherFormulario(item);
+                atualizarListaFila();
+            });
+
+            btnExcluir.setOnClickListener(v -> {
+                filaExames.remove(item);
+                if (exameSelecionado != null && exameSelecionado.id.equals(item.id)) {
+                    limparFormulario();
+                }
+                atualizarListaFila();
+            });
+
+            containerFila.addView(row);
+        }
+    }
+
     @SuppressLint("MissingPermission")
     private void abrirSeletorDispositivoBluetooth() {
         List<BluetoothDevice> pareados = bluetoothManager.listarDispositivosPareados();
@@ -284,6 +369,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void preencherFormulario(Hemograma h) {
+        edtFinalPedido.setText(h.finalPedido != null ? h.finalPedido : "");
         edtLeucocitos.setText(String.valueOf(h.leucocitosAbs));
         edtBastonetes.setText(String.valueOf(h.bastonetes));
         edtSegmentados.setText(String.valueOf(h.segmentados));
@@ -301,6 +387,27 @@ public class MainActivity extends AppCompatActivity {
         txtAlertaLamina.setVisibility(h.alertaLamina ? View.VISIBLE : View.GONE);
         txtAvisoAjuste.setText(h.avisoAjuste);
         atualizarSomaDiferencial();
+    }
+
+    private void limparFormulario() {
+        exameSelecionado = null;
+        edtFinalPedido.setText("");
+        edtLeucocitos.setText("");
+        edtBastonetes.setText("0");
+        edtSegmentados.setText("");
+        edtLinfocitos.setText("");
+        edtMonocitos.setText("");
+        edtEosinofilos.setText("");
+        edtBasofilos.setText("");
+        edtHemacias.setText("");
+        edtHemoglobina.setText("");
+        edtHematocrito.setText("");
+        edtRdw.setText("");
+        edtPlaquetas.setText("");
+        txtAlertaLamina.setVisibility(View.GONE);
+        txtAvisoAjuste.setText("");
+        atualizarSomaDiferencial();
+        atualizarListaFila();
     }
 
     private void configurarObservadoresDiferencial() {
@@ -337,7 +444,8 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        Hemograma h = new Hemograma();
+        Hemograma h = (exameSelecionado != null) ? exameSelecionado : new Hemograma();
+        h.finalPedido = edtFinalPedido.getText().toString().trim();
         h.leucocitosAbs = lerInt(edtLeucocitos);
         h.bastonetes = lerInt(edtBastonetes);
         h.segmentados = lerInt(edtSegmentados);

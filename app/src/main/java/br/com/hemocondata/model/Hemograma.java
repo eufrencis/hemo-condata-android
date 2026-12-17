@@ -2,12 +2,16 @@ package br.com.hemocondata.model;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Representa os campos exatos de um hemograma para envio ao Condata.
  */
 public class Hemograma {
+    public final String id = UUID.randomUUID().toString();
     public String numeroAmostra = "";
+    public String finalPedido = "";
+    public boolean enviado = false;
 
     // Leucograma (todos inteiros; diferencial deve somar exatamente 100)
     public int leucocitosAbs;      // WBC * 1000 (ex: 8350)
@@ -35,6 +39,16 @@ public class Hemograma {
         return bastonetes + segmentados + linfocitos + monocitos + eosinofilos + basofilos;
     }
 
+    public String getTituloExibicao(String prefixo) {
+        if (finalPedido != null && !finalPedido.isEmpty()) {
+            return "Pedido " + prefixo + finalPedido;
+        }
+        if (numeroAmostra != null && !numeroAmostra.isEmpty()) {
+            return "Amostra #" + numeroAmostra;
+        }
+        return "Hemograma (" + leucocitosAbs + " / " + hemoglobina + ")";
+    }
+
     /**
      * Retorna os 15 passos exatos de digitação no Condata começando em Leucócitos Absolutos.
      * String vazia ("") indica que o campo recebe apenas TAB (sem sobrescrever o 0 original).
@@ -57,25 +71,5 @@ public class Hemograma {
                 "",                            // 14. Eritoblastos -> apenas TAB (mantém 0)
                 String.valueOf(plaquetas)      // 15. Plaquetas -> PARA
         );
-    }
-
-    public static Hemograma exemplo8276() {
-        Hemograma h = new Hemograma();
-        h.numeroAmostra = "65 (final 8276)";
-        h.leucocitosAbs = 8350;
-        h.bastonetes = 0;
-        h.segmentados = 57;
-        h.linfocitos = 33;
-        h.monocitos = 9;
-        h.eosinofilos = 1;
-        h.basofilos = 0;
-        h.hemacias = "4.86";
-        h.hemoglobina = "14.8";
-        h.hematocrito = "41.9";
-        h.rdw = "12.5";
-        h.plaquetas = 337000;
-        h.alertaLamina = true;
-        h.avisoAjuste = "Exemplo real da folha 8276 (NEUT 56.7->57, MONO 8.5->9, BASO 0.5->0).";
-        return h;
     }
 }
