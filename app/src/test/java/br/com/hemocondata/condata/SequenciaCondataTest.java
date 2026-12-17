@@ -73,7 +73,7 @@ public class SequenciaCondataTest {
                 "337000", "TAB",           // Plaquetas
                 "TAB",                     // Observação
                 "ENTER",                   // Incluir
-                "TAB", "TAB",              // até Cancelar
+                "TAB", "TAB", "TAB",       // até Cancelar
                 "ENTER"                    // Cancelar -> volta ao Pedido
         );
         assertEquals(esperado, teclas(passos));

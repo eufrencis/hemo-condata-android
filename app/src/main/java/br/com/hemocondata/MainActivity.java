@@ -126,14 +126,15 @@ public class MainActivity extends AppCompatActivity implements HidService.Ouvint
     private final ActivityResultLauncher<Uri> cameraLauncher =
             registerForActivityResult(new ActivityResultContracts.TakePicture(), sucesso -> {
                 if (sucesso && fotoAtualUri != null) {
-                    processarImagemOcr(fotoAtualUri);
+                    processarImagens(Collections.singletonList(fotoAtualUri));
                 }
             });
 
+    // Galeria: permite escolher várias fotos de uma vez
     private final ActivityResultLauncher<String> galeriaLauncher =
-            registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
-                if (uri != null) {
-                    processarImagemOcr(uri);
+            registerForActivityResult(new ActivityResultContracts.GetMultipleContents(), uris -> {
+                if (uris != null && !uris.isEmpty()) {
+                    processarImagens(uris);
                 }
             });
 
@@ -785,35 +786,82 @@ public class MainActivity extends AppCompatActivity implements HidService.Ouvint
         }
     }
 
-    private void processarImagemOcr(Uri uri) {
-        try {
-            InputImage image = InputImage.fromFilePath(this, uri);
-            textRecognizer.process(image)
-                    .addOnSuccessListener(visionText -> {
-                        String textoOrdenado = reconstruirLinhasHorizontais(visionText);
-                        try {
-                            Hemograma h = SysmexParser.parse(textoOrdenado);
-                            repositorio.adicionar(h); // entra no fim: a fila segue a ordem das fotos
-                            exameSelecionado = h;
-                            preencherFormulario(h);
-                            atualizarListaFila();
-                            edtFinalPedido.requestFocus();
-                            Toast.makeText(this, "Laudo adicionado. Digite o final do pedido e confira os valores.",
-                                    Toast.LENGTH_LONG).show();
-                        } catch (Exception ex) {
-                            new AlertDialog.Builder(this)
-                                    .setTitle("Falha na leitura do laudo")
-                                    .setMessage(ex.getMessage() + "\n\nTexto lido:\n" + textoOrdenado)
-                                    .setPositiveButton("OK", null)
-                                    .show();
-                        }
-                    })
-                    .addOnFailureListener(e ->
-                            Toast.makeText(this, "Erro no OCR: " + e.getMessage(), Toast.LENGTH_LONG).show()
-                    );
-        } catch (IOException e) {
-            Toast.makeText(this, "Erro ao abrir imagem: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+    /**
+     * Lê as fotos uma de cada vez, na ordem escolhida, para a fila seguir essa ordem.
+     * No fim mostra um resumo; se só uma foto falhar, mostra também o texto lido.
+     */
+    private void processarImagens(List<Uri> uris) {
+        Toast.makeText(this, uris.size() == 1 ? "Lendo o laudo..." : "Lendo " + uris.size() + " laudos...",
+                Toast.LENGTH_SHORT).show();
+        processarProximaImagem(new ArrayList<>(uris), 0, new ArrayList<>(), new ArrayList<>(), null);
+    }
+
+    private void processarProximaImagem(List<Uri> uris, int indice, List<Hemograma> lidos,
+                                        List<String> falhas, String textoUltimaFalha) {
+        if (indice >= uris.size()) {
+            finalizarLeitura(uris.size(), lidos, falhas, textoUltimaFalha);
+            return;
         }
+        int numeroFoto = indice + 1;
+        InputImage image;
+        try {
+            image = InputImage.fromFilePath(this, uris.get(indice));
+        } catch (IOException e) {
+            falhas.add("Foto " + numeroFoto + ": não foi possível abrir a imagem.");
+            processarProximaImagem(uris, indice + 1, lidos, falhas, textoUltimaFalha);
+            return;
+        }
+
+        textRecognizer.process(image)
+                .addOnSuccessListener(visionText -> {
+                    String textoOrdenado = reconstruirLinhasHorizontais(visionText);
+                    String textoFalha = textoUltimaFalha;
+                    try {
+                        Hemograma h = SysmexParser.parse(textoOrdenado);
+                        repositorio.adicionar(h); // entra no fim: a fila segue a ordem das fotos
+                        lidos.add(h);
+                    } catch (Exception ex) {
+                        falhas.add("Foto " + numeroFoto + ": " + ex.getMessage());
+                        textoFalha = textoOrdenado;
+                    }
+                    processarProximaImagem(uris, indice + 1, lidos, falhas, textoFalha);
+                })
+                .addOnFailureListener(e -> {
+                    falhas.add("Foto " + numeroFoto + ": erro no OCR (" + e.getMessage() + ").");
+                    processarProximaImagem(uris, indice + 1, lidos, falhas, textoUltimaFalha);
+                });
+    }
+
+    private void finalizarLeitura(int total, List<Hemograma> lidos, List<String> falhas, String textoFalha) {
+        if (!lidos.isEmpty()) {
+            // Seleciona o primeiro laudo novo para digitar o final do pedido
+            exameSelecionado = lidos.get(0);
+            preencherFormulario(exameSelecionado);
+            atualizarListaFila();
+            edtFinalPedido.requestFocus();
+        }
+
+        if (falhas.isEmpty()) {
+            Toast.makeText(this, lidos.size() == 1
+                            ? "Laudo adicionado. Digite o final do pedido e confira os valores."
+                            : lidos.size() + " laudos adicionados. Digite o final do pedido de cada um.",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        StringBuilder msg = new StringBuilder();
+        if (total > 1) {
+            msg.append(lidos.size()).append(" de ").append(total).append(" laudos foram adicionados.\n\n");
+        }
+        msg.append(String.join("\n", falhas));
+        if (falhas.size() == 1 && textoFalha != null) {
+            msg.append("\n\nTexto lido:\n").append(textoFalha);
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(total == 1 ? "Falha na leitura do laudo" : "Alguns laudos não foram lidos")
+                .setMessage(msg.toString())
+                .setPositiveButton("OK", null)
+                .show();
     }
 
     /** Junta os pedaços de texto do OCR que estão na mesma altura da folha. */

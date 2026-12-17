@@ -19,7 +19,7 @@ import br.com.hemocondata.model.Hemograma;
  *  Plasmócitos (TAB) -> Linfócitos Atípicos (TAB)
  *  Hemácias, Hemoglobinas, Hematócritos, RDW (cada um com TAB; VCM/HCM/CHCM não são campos)
  *  Eritoblastos (TAB) -> Plaquetas -> TAB -> Observação (TAB) -> Incluir (ENTER)
- *  Depois de salvar: 2 TABs até Cancelar -> ENTER -> volta ao Pedido
+ *  Depois de salvar: 3 TABs até Cancelar -> ENTER -> volta ao Pedido
  *
  * Com voltarAoPedido = false ("Enviar só este exame") a digitação aperta o Incluir e para,
  * sem ir até o Cancelar.
@@ -27,8 +27,8 @@ import br.com.hemocondata.model.Hemograma;
 public final class SequenciaCondata {
 
     public static final String CODIGO_EXAME_HEMOGRAMA = "34";
-    /** Depois do Incluir, 2 TABs levam ao botão Cancelar. */
-    public static final int TABS_APOS_INCLUIR_ATE_CANCELAR = 2;
+    /** Depois do Incluir, 3 TABs levam ao botão Cancelar. */
+    public static final int TABS_APOS_INCLUIR_ATE_CANCELAR = 3;
 
     /** O Comdata só pula sozinho para o Exame quando o pedido está completo. */
     public static final int DIGITOS_DO_PEDIDO = 7;

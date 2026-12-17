@@ -68,7 +68,7 @@ Começa com o cursor no campo Pedido:
 13. Plaquetas (`PLT * 1000`) e TAB
 14. Observação: só TAB
 15. Incluir: ENTER
-16. 2 TABs até Cancelar e ENTER: o cursor volta ao Pedido para o próximo exame
+16. 3 TABs até Cancelar e ENTER: o cursor volta ao Pedido para o próximo exame
 
 O diferencial é arredondado para inteiros fechando em exatamente 100% pelo método do maior resto. Em empate (ex. 8,5 e 0,5), sobe o que vem primeiro na ordem NEUT, LYMPH, MONO, EO, BASO.
 
